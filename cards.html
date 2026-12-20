@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ميدالية التجربة للطباعة</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="lib/qrcode.js"></script>
+<style>
+  :root { --dark:#1b120d; --amber:#f0a53c; --cream:#f6eee2; --ink:#2a1b12; --w:45mm; --h:60mm; --tab:10mm; }
+  body { margin:0; font-family:"Plex",Tahoma,sans-serif; background:#d8cfc3; color:var(--ink); }
+  .bar { padding:14px 18px; background:var(--dark); color:var(--cream); display:flex; gap:14px 18px; align-items:center; flex-wrap:wrap; }
+  .bar button { font:inherit; font-weight:700; border:0; border-radius:12px; padding:10px 20px; background:var(--amber); color:var(--dark); cursor:pointer; }
+  .bar label { display:flex; gap:6px; align-items:center; }
+  .bar select { font:inherit; padding:4px; border-radius:6px; }
+  .steps { width:100%; margin:0; padding:0 20px 0 0; font-size:14px; font-weight:300; line-height:1.9; }
+  .sheet { display:grid; grid-template-columns:repeat(2, calc(var(--w) * 2)); gap:6mm 8mm; justify-content:center; padding:10mm 0; }
+  /* ميدالية = وجهين جنب بعض، تنطوي على الخط المتقطع */
+  .tag { display:flex; direction:ltr; break-inside:avoid; }
+  .face { width:var(--w); height:calc(var(--h) + var(--tab)); background:var(--dark); position:relative; overflow:hidden; color:var(--cream); }
+  .face:first-child { border-radius:4mm 0 0 4mm; }
+  .face:last-child  { border-radius:0 4mm 4mm 0; border-left:.3mm dashed #8a6a4c; }
+  .hole { height:var(--tab); display:grid; place-items:center; }
+  .hole i { width:4.5mm; height:4.5mm; border-radius:50%; background:#fff; box-shadow:0 0 0 .6mm var(--amber); }
+  .face img { width:var(--w); height:var(--h); display:block; }
+  .back { height:var(--h); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.5mm; padding:0 3mm; text-align:center; direction:rtl; }
+  .back canvas { width:30mm !important; height:30mm !important; border-radius:2mm; }
+  .back b { font-size:10pt; color:var(--amber); line-height:1.2; }
+  .back span { font-size:6.5pt; font-weight:300; line-height:1.45; }
+  @media print {
+    body { background:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .bar { display:none; }
+    .sheet { padding:0; }
+    @page { size:A4; margin:8mm; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button onclick="print()">اطبع</button>
+  <label>نوع الميدالية <select id="kind"><option value="v60">V60</option><option value="turkish">قهوة تركية</option></select></label>
+  <label>عدد الميداليات <select id="count"><option selected>1</option><option>2</option><option>6</option><option>8</option></select></label>
+  <ol class="steps">
+    <li>اطبع ملوّن، والمقاس ١٠٠٪، وفعّل «طباعة الخلفيات» (Background graphics).</li>
+    <li>قص على الحدود الخارجية، واطوِ على الخط المتقطع، وألصق الوجهين ببعض.</li>
+    <li>غلّفها بتغليف <b>مطفي</b> (أو لاصق شفاف مطفي)، لأن اللمعان يخرب تعرّف الكاميرا. وبعدين اخرم الدائرة البيضاء وركّب الحلقة.</li>
+  </ol>
+</div>
+<div class="sheet" id="sheet"></div>
+<script>
+  const K = {   // لكل ميدالية: صورتها، ولون خلفيتها، ورابط باركودها
+    v60:     { img:"cards/card.png",         bg:"#1b120d", url:new URL("ar.html", location.href).href },
+    turkish: { img:"cards/card-turkish.png", bg:"#3b1a1c", url:new URL("ar.html?c=turkish", location.href).href },
+  };
+  const kindSel = document.getElementById("kind");
+  if (new URLSearchParams(location.search).get("c") === "turkish") kindSel.value = "turkish";
+  function build(n) {
+    const k = K[kindSel.value], arUrl = k.url;
+    const sheet = document.getElementById("sheet"); sheet.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement("div"); d.className = "tag";
+      d.innerHTML = `
+        <div class="face"><div class="hole"><i></i></div>
+          <div class="back"><canvas></canvas><b>امسح الكود</b><span>وبعدين وجّه الكاميرا على الوجه الثاني</span></div></div>
+        <div class="face"><div class="hole"><i></i></div><img src="${k.img}" alt="ميدالية التجربة"></div>`;
+      d.querySelectorAll(".face").forEach(f => f.style.background = k.bg);
+      sheet.appendChild(d);
+      QRCode.toCanvas(d.querySelector("canvas"), arUrl, { margin:1, width:260, color:{ dark:"#1b120d", light:"#f6eee2" } });
+    }
+  }
+  document.getElementById("count").onchange = (e) => build(+e.target.value);
+  kindSel.onchange = () => build(+document.getElementById("count").value);
+  build(1);
+</script>
+</body>
+</html>

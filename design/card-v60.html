@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الميدالية: الوجه الأمامي (مصدر التصميم)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<!--
+  الوجه الأمامي للميدالية (900×1200 = يطبع ٤٫٥×٦ سم).
+  هذا اللي تتعرف عليه الكاميرا. يتحوّل لـ cards/card.png و targets.mind.
+  أي تعديل هنا يحتاج إعادة بناء targets.mind.
+  مصمم لحجم صغير: صورة كبيرة، عنوان واضح، بدون نصوص صغيرة.
+-->
+<style>
+  :root { --dark:#1b120d; --amber:#f0a53c; --cream:#f6eee2; }
+  html,body { margin:0; background:#777; }
+  #card { width:900px; height:1200px; position:relative; overflow:hidden; font-family:"Plex",sans-serif;
+          background:linear-gradient(180deg,#22170f 0%,var(--dark) 60%,#160e0a 100%); color:var(--cream); }
+  .top { position:absolute; top:48px; right:52px; left:52px; display:flex; align-items:center; justify-content:space-between; }
+  h1 { margin:0; font-size:100px; font-weight:700; line-height:1; letter-spacing:-1px; }
+  .badge { width:112px; height:112px; flex:none; border-radius:50%; background:var(--amber); color:var(--dark); display:grid; place-items:center;
+           font-weight:700; font-size:36px; line-height:1; box-shadow:0 0 0 10px rgba(240,165,60,.25); direction:ltr; }
+  .photo { position:absolute; top:228px; left:36px; right:36px; bottom:36px; border-radius:44px; overflow:hidden; border:6px solid var(--amber); }
+  .photo img { width:112%; display:block; margin:-232px 0 0 -6%; }
+</style>
+</head>
+<body>
+<div id="card">
+  <div class="top"><h1>اكتشف قهوتك</h1><div class="badge">AR</div></div>
+  <div class="photo"><img src="../assets/table.jpg" alt=""></div>
+</div>
+</body>
+</html>

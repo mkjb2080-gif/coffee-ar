@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملف المطبعة: الميدالية</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<!--
+  ملف المطبعة: صفحتين، كل وجه لحاله.
+  المقاس النهائي بعد القص: ٤٫٥ × ٧ سم (الصورة ٤٫٥ × ٦ + شريط الخرم ١ سم فوق).
+  فيه هامش قص (Bleed) ٣ مم من كل جهة، فالصفحة ٥١ × ٧٦ مم.
+-->
+<style>
+  @page { size:51mm 76mm; margin:0; }
+  :root { --dark:#1b120d; --amber:#f0a53c; --cream:#f6eee2; }
+  html, body { margin:0; padding:0; background:#1b120d; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page { width:51mm; height:76mm; position:relative; overflow:hidden; background:var(--dark); page-break-after:always; break-after:page; font-family:"Plex",sans-serif; color:var(--cream); }
+  /* نفس تدرّج خلفية الصورة، عشان ما يبان حد بين الصورة وهامش القص */
+  .page { background:linear-gradient(180deg, #22170f 0mm, #22170f 13mm, #1b120d 49mm, #160e0a 73mm, #160e0a 76mm); }
+  .page:last-child { page-break-after:auto; break-after:auto; }
+  /* مكان الخرم: في نص الشريط اللي فوق (٣ مم هامش + ٥ مم) */
+  .hole { position:absolute; top:calc(3mm + 5mm - 2.5mm); left:calc(50% - 2.5mm); width:5mm; height:5mm; border-radius:50%; border:.25mm solid rgba(240,165,60,.9); box-sizing:border-box; }
+  .front img { position:absolute; top:13mm; left:3mm; width:45mm; height:60mm; display:block; }
+  .back .box { position:absolute; top:13mm; left:3mm; width:45mm; height:60mm; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3mm; text-align:center; }
+  .back .qr { width:32mm; height:32mm; padding:1.5mm; background:var(--cream); border-radius:2mm; box-sizing:border-box; }
+  .back .qr svg { width:100%; height:100%; display:block; }
+  .back b { font-size:11pt; font-weight:700; color:var(--amber); line-height:1.2; }
+  .back span { font-size:7pt; font-weight:300; line-height:1.5; padding:0 3mm; }
+</style>
+</head>
+<body>
+  <section class="page front"><div class="hole"></div><img src="../cards/card.png" alt=""></section>
+  <section class="page back"><div class="hole"></div>
+    <div class="box"><div class="qr" id="qr"></div><b>امسح الكود</b><span>وبعدين وجّه الكاميرا على الوجه الثاني</span></div>
+  </section>
+  <script>fetch("qr-print.svg").then(r => r.text()).then(t => { document.getElementById("qr").innerHTML = t; document.body.dataset.ready = 1; });</script>
+</body>
+</html>
