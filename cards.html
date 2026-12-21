@@ -37,7 +37,6 @@
 <body>
 <div class="bar">
   <button onclick="print()">اطبع</button>
-  <label>نوع الميدالية <select id="kind"><option value="v60">V60</option><option value="turkish">قهوة تركية</option></select></label>
   <label>عدد الميداليات <select id="count"><option selected>1</option><option>2</option><option>6</option><option>8</option></select></label>
   <ol class="steps">
     <li>اطبع ملوّن، والمقاس ١٠٠٪، وفعّل «طباعة الخلفيات» (Background graphics).</li>
@@ -47,28 +46,20 @@
 </div>
 <div class="sheet" id="sheet"></div>
 <script>
-  const K = {   // لكل ميدالية: صورتها، ولون خلفيتها، ورابط باركودها
-    v60:     { img:"cards/card.png",         bg:"#1b120d", url:new URL("ar.html", location.href).href },
-    turkish: { img:"cards/card-turkish.png", bg:"#3b1a1c", url:new URL("ar.html?c=turkish", location.href).href },
-  };
-  const kindSel = document.getElementById("kind");
-  if (new URLSearchParams(location.search).get("c") === "turkish") kindSel.value = "turkish";
+  const arUrl = new URL("ar.html", location.href).href;
   function build(n) {
-    const k = K[kindSel.value], arUrl = k.url;
     const sheet = document.getElementById("sheet"); sheet.innerHTML = "";
     for (let i = 0; i < n; i++) {
       const d = document.createElement("div"); d.className = "tag";
       d.innerHTML = `
         <div class="face"><div class="hole"><i></i></div>
           <div class="back"><canvas></canvas><b>امسح الكود</b><span>وبعدين وجّه الكاميرا على الوجه الثاني</span></div></div>
-        <div class="face"><div class="hole"><i></i></div><img src="${k.img}" alt="ميدالية التجربة"></div>`;
-      d.querySelectorAll(".face").forEach(f => f.style.background = k.bg);
+        <div class="face"><div class="hole"><i></i></div><img src="cards/card.png" alt="ميدالية التجربة"></div>`;
       sheet.appendChild(d);
       QRCode.toCanvas(d.querySelector("canvas"), arUrl, { margin:1, width:260, color:{ dark:"#1b120d", light:"#f6eee2" } });
     }
   }
   document.getElementById("count").onchange = (e) => build(+e.target.value);
-  kindSel.onchange = () => build(+document.getElementById("count").value);
   build(1);
 </script>
 </body>

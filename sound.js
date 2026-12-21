@@ -57,18 +57,6 @@ const SFX = {
   tick()   { this.tone(1800, .03, { vol:.06, type:"square" }); },
   wrong()  { this.tone(240, .18, { vol:.14, type:"sawtooth" }); this.tone(180, .25, { vol:.12, type:"sawtooth", at:.12 }); },
 
-  // ---------- أصوات القهوة التركية ----------
-  clink()  { this.tone(2637, .35, { vol:.08 }); this.tone(3520, .25, { vol:.05, at:.01 }); this.tone(1760, .4, { vol:.04, at:.02 }); },
-  grind()  { this.hiss(.16, { freq:3200, q:2.5, vol:.09, sweep:.7 }); this.tone(90, .08, { vol:.06, type:"square" }); },
-  pop()    { this.tone(520, .07, { vol:.1, slide:1.8 }); },
-  // غليان: فقاعات صغيرة متقطعة ما دام شغال
-  boil(on) {
-    if (on && this.ok()) { const now = performance.now();
-      if (!this._lastBub || now - this._lastBub > 70 + Math.random() * 120) { this._lastBub = now;
-        this.tone(300 + Math.random() * 500, .05, { vol:.04 + Math.random() * .03, slide:1.6 }); } }
-  },
-  stopLoops() { this.pour(false); },
-
   // صب ماء متواصل (يشتغل ويطفي)
   pour(on) {
     if (!this.ctx) return;

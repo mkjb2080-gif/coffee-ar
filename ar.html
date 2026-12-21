@@ -150,23 +150,6 @@
   .overlay-off #hotspots, .overlay-off #bar, .overlay-off #partlabels, .overlay-off #grab { display:none; }
   .sheet-open #hotspots .hs { opacity:0; pointer-events:none; }
   #hotspots .hs { transition:opacity .25s; }
-  /* شاشة اختيار القهوة: كل بطاقة بثيم قهوتها */
-  #s-coffee { padding:calc(40px + var(--safe-t)) 22px calc(24px + var(--safe-b)); justify-content:center; gap:14px; }
-  #s-coffee h2 { margin:4px 0 6px; font-size:36px; font-weight:700; }
-  .cf { display:flex; align-items:stretch; gap:0; text-align:right; border-radius:22px; overflow:hidden; min-height:128px; transition:transform .12s, box-shadow .15s; }
-  .cf img { width:38%; object-fit:cover; flex:none; }
-  .cf > span { display:flex; flex-direction:column; justify-content:center; padding:16px 18px; }
-  .cf b { font-size:22px; margin-bottom:4px; }
-  .cf small { font-size:14px; font-weight:300; line-height:1.6; opacity:.9; }
-  .cf:active { transform:scale(.98); }
-  .cf-v60 { background:#2a1d15; color:#f6eee2; box-shadow:inset 0 0 0 1.5px #4a3a2e; }
-  .cf-v60 b { font-family:"Plex"; color:#f0a53c; }
-  .cf-v60:hover { box-shadow:inset 0 0 0 2px #f0a53c; }
-  .cf-tr { color:#f8eedf; box-shadow:inset 0 0 0 1.5px #6e3436;
-           background:#3b1a1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23d4894a' stroke-opacity='.22' stroke-width='1.2'%3E%3Crect x='14' y='14' width='16' height='16'/%3E%3Crect x='14' y='14' width='16' height='16' transform='rotate(45 22 22)'/%3E%3C/g%3E%3C/svg%3E"); }
-  .cf-tr b { color:#e9a35f; }
-  .cf-tr:hover { box-shadow:inset 0 0 0 2px #2a9d8f; }
-
   /* شاشة الخبرة */
   #s-level { padding:calc(40px + var(--safe-t)) 22px calc(24px + var(--safe-b)); justify-content:center; gap:14px; }
   #s-level h2 { margin:4px 0 0; font-size:36px; font-weight:700; line-height:1.25; }
@@ -205,40 +188,13 @@
                           background:radial-gradient(ellipse at 50% 45%, rgba(27,18,13,0) 35%, rgba(27,18,13,.85) 100%); }
   .nocam-canvas { position:absolute; inset:0; z-index:1; }
 
-  /* ================= ثيم القهوة التركية =================
-     ألوان: عنابي غامق، نحاسي، فيروزي (بلاط إزنيق)، كريمي — والخط نفس الـ V60 (IBM Plex) */
-  body.theme-tr { --dark:#26100f; --dark-2:#3b1a1c; --line:#6e3436; --amber:#d4894a; --amber-d:#b86f36;
-                  --cream:#f8eedf; --cream-2:#efdcc4; --ink:#2b1213; --muted:#7a5650; --brown:#a4512a; --green:#2a9d8f; --turq:#2a9d8f;
-                  --tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23d4894a' stroke-opacity='.10' stroke-width='1.2'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3C/g%3E%3C/svg%3E"); }
-  body.theme-tr .screen { background-image:var(--tile); }
-  body.theme-tr .eyebrow { color:var(--turq); }
-  body.theme-tr .eyebrow i { background:var(--turq); box-shadow:0 0 0 4px rgba(42,157,143,.3); }
-  body.theme-tr .btn-ghost:hover, body.theme-tr .pill:hover, body.theme-tr .lv:hover { background:#4a2224; }
-  body.theme-tr .pill[aria-pressed="true"], body.theme-tr .pill[aria-pressed="true"]:hover { background:var(--amber); color:var(--dark); }
-  body.theme-tr .icon-btn:hover, body.theme-tr .icon-btn[aria-pressed="true"] { background:#4a2224; box-shadow:0 0 0 1.5px rgba(212,137,74,.6); }
-  body.theme-tr .knock { stroke:#4a2224; }
-  body.theme-tr .plabel i { box-shadow:0 0 0 3px rgba(42,157,143,.35); background:var(--turq); }
-  body.theme-tr .lv-ic, body.theme-tr .step .n { background:var(--amber); box-shadow:0 0 0 3px var(--dark), 0 0 0 4.5px var(--turq); }
-  body.theme-tr #sheet { background:var(--cream) var(--tile); border-top:6px solid var(--turq); }
-  body.theme-tr .handle::before { background:#d9b8a0; }
-  body.theme-tr .tabs button { border-color:#e2c3a8; }
-  body.theme-tr .g-progress i { background:#ead2bd; }
-  body.theme-tr .g-progress i.on { background:var(--turq); }
-  body.theme-tr #scan .line { box-shadow:0 0 18px 4px rgba(42,157,143,.55); }
-  body.theme-tr #s-start .hero::after { background:linear-gradient(180deg, rgba(38,16,15,0) 25%, var(--dark) 96%); }
-  body.theme-tr.nocam #ar::before { background-image:url(assets/turkish.jpg); filter:blur(20px) brightness(.5) saturate(.9); }
-  body.theme-tr.nocam #ar::after { background:radial-gradient(ellipse at 50% 45%, rgba(38,16,15,0) 35%, rgba(38,16,15,.88) 100%); }
-  body.theme-tr #bar button { background:var(--amber); }
-  body.theme-tr #bar { box-shadow:0 0 0 1.5px var(--line); }
-
   /* ---------- الشاشات العريضة: لابتوب وآيباد بالعرض ---------- */
   @media (min-width: 900px) {
     #s-start .content { width:min(620px, 100%); margin:auto auto 9vh; text-align:right; }
     #s-start .hero { inset:0; }
     #s-start h1 { font-size:68px; }
     #s-how { align-items:center; }
-    #s-level, #s-coffee { align-items:center; }
-    #s-coffee > * { width:min(620px, 100%); }
+    #s-level { align-items:center; }
     #s-level > * { width:min(560px, 100%); }
     #s-how > * { width:min(620px, 100%); }
     #sheet { top:0; bottom:0; left:auto; right:0; width:420px; max-width:none; max-height:none; margin:0; border-radius:28px 0 0 28px;
@@ -260,7 +216,6 @@
 { "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }
 </script>
 <script src="data.js"></script>
-<script src="data-turkish.js"></script>
 <script src="lib/jsqr.js"></script>
 </head>
 <body>
@@ -278,17 +233,9 @@
 </section>
 
 <!-- كيف تستخدمها -->
-<section class="screen" id="s-coffee" hidden>
-  <div class="eyebrow"><i></i>اختر تجربتك</div>
-  <h2>وش قهوتك اليوم؟</h2>
-  <button class="cf cf-v60" id="cf-v60"><img src="assets/table.jpg" alt=""><span><b>قهوة V60</b><small>تقطير ياباني، كوب صافي بنكهات واضحة.</small></span></button>
-  <button class="cf cf-tr" id="cf-tr"><img src="assets/turkish.jpg" alt=""><span><b>قهوة تركية</b><small>تنطبخ في الجزوة، وتتقدّم بوشها في فنجان صغير.</small></span></button>
-  <button class="link link-soft" id="cf-back">رجوع</button>
-</section>
-
 <section class="screen" id="s-level" hidden>
   <div class="eyebrow"><i></i>قبل ما نبدأ</div>
-  <h2 id="lv-q">عندك خبرة في الـ V60؟</h2>
+  <h2>عندك خبرة في الـ V60؟</h2>
   <p class="lv-sub">على حسب جوابك نرتّب لك التجربة.</p>
   <button class="lv" id="lv-new"><span class="lv-ic">١</span><span><b>أول مرة أجرّبه</b><small>بنحضّره مع بعض خطوة بخطوة على الطاولة.</small></span></button>
   <button class="lv" id="lv-pro"><span class="lv-ic">٢</span><span><b>إيه، عندي خبرة</b><small>استكشف الأدوات بنفسك، ومعها نصائح أعمق.</small></span></button>

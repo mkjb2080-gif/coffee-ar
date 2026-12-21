@@ -3,11 +3,11 @@ import * as THREE from "three";
 import { MindARThree } from "./lib/mindar/mindar-image-three.prod.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { makeV60, makeScale, makeBrush, makeBean, makeTable } from "./models.js";
-import { makeTray, makeCezve, makeGrinder, makeFincan } from "./models-turkish.js";
 import { Particles, makePedestal } from "./effects.js";
 import SFX from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
+const P = window.POINTS;
 const AR_DIGITS = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeOutBack = (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
@@ -21,40 +21,11 @@ const finePointer = matchMedia("(pointer: fine)").matches;              // ما�
 // phase: idle → scan → fly → world
 // level: new (أول مرة) | pro (عنده خبرة) — guide: رقم خطوة التحضير المفتوحة
 const state = { visited:new Set(), active:null, tab:0, tabs:[], phase:"idle", overlayOff:false, started:false, level:null, guide:null, guideDone:false };
-// ================= أنواع القهوة =================
-// كل قهوة لها أدواتها ونصوصها ومقاساتها. الـ V60 هو نفسه بالضبط (data.js)
-const COFFEES = {
-  v60: { id:"v60", target:0, points:window.POINTS, guide:window.GUIDE, proTab:window.PRO_TAB,
-         levelQ:"عندك خبرة في الـ V60؟", guideEyebrow:"حضّر أول V60 لك", guideDone:"بالعافية! حضّرت أول V60 لك. استكشف الأدوات بنفسك",
-         makers:[makeV60, makeScale, makeBrush], table:makeTable, accent:0xf0a53c,
-         modelS:[.48, .42, .46], focusS:[1.12, 1.5, 1.3], slotPos:[[-.36, -.07], [.1, .1], [.45, -.07]] },
-  turkish: { id:"turkish", target:1, ...window.TURKISH,
-         makers:[makeCezve, makeGrinder, makeFincan], table:makeTray, accent:0xd4894a,
-         modelS:[.45, .48, .5], focusS:[1.25, 1.55, 1.35], slotPos:[[-.34, .05], [.06, -.17], [.4, .14]] },
-};
-const TARGET_COFFEE = ["v60", "turkish"];                       // ترتيب الصور في targets.mind
-const TARGETS_SRC = window.TARGETS_URL || "./targets.mind";      // نسخة المعاينة تحمّله من ملف JS بدل .mind
-let C = COFFEES.v60, P = C.points, G = C.guide;
-const urlCoffee = new URLSearchParams(location.search).get("c") === "turkish" ? "turkish" : null;   // باركود الميدالية التركية
-function setCoffee(id) {
-  C = COFFEES[id]; P = C.points; G = C.guide;
-  document.body.classList.toggle("theme-tr", id === "turkish");
-  $("lv-q").textContent = C.levelQ;
-  state.visited.clear(); state.active = null; state.guide = null;
-  buildPointsUI();
-  if (W3.table) buildScene();
-}
+const G = window.GUIDE;
 
 // ================= الشاشات =================
-$("b-begin").onclick = () => {
-  SFX.unlock(); $("s-start").hidden = true;
-  if (urlCoffee) { setCoffee(urlCoffee); $("s-level").hidden = false; } else $("s-coffee").hidden = false;
-};
-const chooseCoffee = (id) => { SFX.unlock(); setCoffee(id); $("s-coffee").hidden = true; $("s-level").hidden = false; };
-$("cf-v60").onclick = () => chooseCoffee("v60");
-$("cf-tr").onclick = () => chooseCoffee("turkish");
-$("cf-back").onclick = () => { $("s-coffee").hidden = true; $("s-start").hidden = false; };
-$("lv-back").onclick = () => { $("s-level").hidden = true; if (urlCoffee) $("s-start").hidden = false; else $("s-coffee").hidden = false; };
+$("b-begin").onclick = () => { SFX.unlock(); $("s-start").hidden = true; $("s-level").hidden = false; };
+$("lv-back").onclick = () => { $("s-level").hidden = true; $("s-start").hidden = false; };
 const chooseLevel = (lv) => { SFX.unlock(); state.level = lv; state.guideDone = false; $("s-level").hidden = true; $("s-how").hidden = false; };
 $("lv-new").onclick = () => chooseLevel("new");
 $("lv-pro").onclick = () => chooseLevel("pro");
@@ -65,28 +36,23 @@ document.addEventListener("click", (e) => { if (e.target.closest?.("button")) SF
 const showIcon = (id, on) => $(id).toggleAttribute("hidden", !on);
 const syncSoundBtn = () => { showIcon("ic-snd", !SFX.muted); showIcon("ic-mute", SFX.muted);
   $("b-sound").setAttribute("aria-pressed", SFX.muted); $("b-sound").setAttribute("aria-label", SFX.muted ? "تشغيل الصوت" : "كتم الصوت"); };
-$("b-sound").onclick = () => { SFX.unlock(); SFX.setMuted(!SFX.muted); if (SFX.muted) SFX.stopLoops(); syncSoundBtn(); };
+$("b-sound").onclick = () => { SFX.unlock(); SFX.setMuted(!SFX.muted); if (SFX.muted) SFX.pour(false); syncSoundBtn(); };
 syncSoundBtn();
 $("demo-dot").onclick = () => { $("demo-dot").classList.add("visited"); $("demo-txt").textContent = "ممتاز! النقطة تصير خضراء بعد ما تزورها"; $("demo-txt").style.color = "var(--green)"; };
 $("b-camera").onclick = () => { askGyro(); startCamera(); };   // إذن الحساس لازم يكون مع ضغطة المستخدم (آيفون)
 
 // ================= النقاط والشريط =================
-let hsEls = [], barEls = [];
-function buildPointsUI() {
-  $("hotspots").innerHTML = ""; $("bar").innerHTML = "";
-  hsEls = P.map((p, i) => {
-    const b = document.createElement("button");
-    b.className = "hs" + (p.side === "left" ? " left" : ""); b.hidden = true; b.setAttribute("aria-label", p.label);
-    b.innerHTML = `<span class="dot"></span><span class="lbl">${p.label}</span>`;
-    b.onclick = () => openPoint(i);
-    $("hotspots").appendChild(b); return b;
-  });
-  barEls = P.map((p, i) => {
-    const b = document.createElement("button"); b.onclick = () => openPoint(i);
-    $("bar").appendChild(b); return b;
-  });
-  renderBar();
-}
+const hsEls = P.map((p, i) => {
+  const b = document.createElement("button");
+  b.className = "hs" + (p.side === "left" ? " left" : ""); b.hidden = true; b.setAttribute("aria-label", p.label);
+  b.innerHTML = `<span class="dot"></span><span class="lbl">${p.label}</span>`;
+  b.onclick = () => openPoint(i);
+  $("hotspots").appendChild(b); return b;
+});
+const barEls = P.map((p, i) => {
+  const b = document.createElement("button"); b.onclick = () => openPoint(i);
+  $("bar").appendChild(b); return b;
+});
 function renderBar() {
   barEls.forEach((b, i) => {
     const v = state.visited.has(i);
@@ -102,7 +68,7 @@ function openPoint(i) {
   if (state.guide !== null) { stopTimer(); state.guide = null; }
   state.active = i; state.tab = 0;
   const p = P[i];
-  state.tabs = p.tabs.concat(state.level === "pro" && i === 0 && C.proTab ? [C.proTab] : []);   // نصائح أعمق لصاحب الخبرة
+  state.tabs = p.tabs.concat(state.level === "pro" && i === 0 && window.PRO_TAB ? [window.PRO_TAB] : []);   // نصائح أعمق لصاحب الخبرة
   $("sh-eyebrow").textContent = p.eyebrow; $("sh-title").textContent = p.title; $("sh-sub").textContent = p.sub;
   $("sh-tabs").innerHTML = ""; $("sh-prev").hidden = true;
   state.tabs.forEach((t, k) => {
@@ -148,19 +114,18 @@ function celebrate(msg) {
 
 // ================= خطوات التحضير (للمبتدئ) =================
 let timerId = null;
-const fmtTime = (n) => n >= 60 ? AR_DIGITS(`${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`) : AR_DIGITS(n);   // ١٢٠ ← ٢:٠٠
 function stopTimer() { clearInterval(timerId); timerId = null; }
 function openGuide(k) {
   if (state.phase !== "world") return;
   stopTimer();
   const st = G[k], changed = state.active !== st.focus;
   state.guide = k; state.active = st.focus;
-  $("sh-eyebrow").textContent = C.guideEyebrow;
+  $("sh-eyebrow").textContent = "حضّر أول V60 لك";
   $("sh-title").textContent = st.title;
   $("sh-sub").textContent = `الخطوة ${AR_DIGITS(k + 1)} من ${AR_DIGITS(G.length)}`;
   $("sh-tabs").innerHTML = `<div class="g-progress">${G.map((_, j) => `<i class="${j < k ? "done" : j === k ? "on" : ""}"></i>`).join("")}</div>`;
   $("sh-body").innerHTML = `<p>${st.text}</p>` +
-    (st.timer ? `<div class="g-timer"><button id="g-start">ابدأ العدّاد</button><b id="g-left">${fmtTime(st.timer)}</b></div>` : "");
+    (st.timer ? `<div class="g-timer"><button id="g-start">ابدأ العدّاد</button><b id="g-left">${AR_DIGITS(st.timer)}</b></div>` : "");
   $("sh-next").textContent = k === G.length - 1 ? "بالعافية! استكشف الأدوات" : "الخطوة الجاية";
   $("sh-prev").hidden = k === 0;
   $("sheet").classList.add("open"); $("sheet").classList.remove("peek"); $("sh-handle").setAttribute("aria-expanded", true);
@@ -171,14 +136,14 @@ function openGuide(k) {
   if (st.timer) $("g-start").onclick = () => {
     let left = st.timer; $("g-start").disabled = true;
     timerId = setInterval(() => {
-      left--; $("g-left").textContent = fmtTime(Math.max(0, left)); SFX.tick();
+      left--; $("g-left").textContent = AR_DIGITS(Math.max(0, left)); SFX.tick();
       if (left <= 0) { stopTimer(); SFX.beep(); buzz(30); $("g-start").textContent = "✓ خلص الوقت، كمّل"; }
     }, 1000);
   };
 }
 function nextGuide(d) {
   const k = state.guide + d;
-  if (k >= G.length) { state.guideDone = true; closeGuide(); celebrate(C.guideDone); return; }
+  if (k >= G.length) { state.guideDone = true; closeGuide(); celebrate("بالعافية! حضّرت أول V60 لك. استكشف الأدوات بنفسك"); return; }
   if (k >= 0) openGuide(k);
 }
 function closeGuide() {
@@ -187,7 +152,7 @@ function closeGuide() {
   focus(null); renderBar(); SFX.close();
 }
 $("b-guide").onclick = () => openGuide(0);
-document.addEventListener("visibilitychange", () => { if (document.hidden) SFX.stopLoops(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) SFX.pour(false); });
 $("sh-handle").onclick = () => {
   const peek = $("sheet").classList.toggle("peek");
   $("sh-handle").setAttribute("aria-expanded", !peek); $("sh-handle").setAttribute("aria-label", peek ? "تكبير البطاقة" : "تصغير البطاقة");
@@ -200,17 +165,16 @@ $("b-eye").onclick = () => {
   $("b-eye").setAttribute("aria-pressed", state.overlayOff);
   showIcon("ic-eye", !state.overlayOff); showIcon("ic-eye-off", state.overlayOff);
   $("real").hidden = !state.overlayOff;
-  if (state.overlayOff) { closeAny(); SFX.stopLoops(); $("scan").hidden = true; $("placed").hidden = true; } else updateUI();
+  if (state.overlayOff) { closeAny(); SFX.pour(false); $("scan").hidden = true; $("placed").hidden = true; } else updateUI();
 };
 $("b-restart").onclick = () => {
-  stopTimer(); SFX.stopLoops(); state.guide = null; state.level = null; state.guideDone = false;
+  stopTimer(); SFX.pour(false); state.guide = null; state.level = null; state.guideDone = false;
   state.visited.clear(); state.active = null; $("sheet").classList.remove("open", "peek");
   document.body.classList.remove("sheet-open"); focus(null);
   if (state.overlayOff) $("b-eye").click();
   $("done").hidden = true; $("placed").hidden = true; renderBar();
   $("demo-dot").classList.remove("visited"); $("demo-txt").textContent = "جرّب الآن: اضغط على الدائرة"; $("demo-txt").style.color = "";
   setPhase("idle");
-  setCoffee(urlCoffee || "v60");                                   // شاشة البداية ترجع بثيمها الأساسي
   $("s-start").hidden = false;
 };
 $("b-recenter").onclick = () => { recenter(); buzz(10); };
@@ -245,6 +209,9 @@ function recenter() {
 }
 
 // ================= المشهد ثلاثي الأبعاد =================
+const MODEL_S = [.48, .42, .46];
+const FOCUS_S = [1.12, 1.5, 1.3];                                 // حجم كل أداة لما تختارها
+const SLOT_POS = [[-.36, -.07], [.1, .1], [.45, -.07]];          // أماكن الأدوات على الطاولة (x, z)
 const W3 = { pivot:null, world:null, table:null, slots:[], beans:[], sparks:null, pedestal:null, labels:[],
              base:{ pos:new THREE.Vector3(), quat:new THREE.Quaternion(), scale:1 }, from:null, flyT:0, landT:-1e9,
              lift:0, focusT:0 };
@@ -265,35 +232,26 @@ function build3D(scene, renderer) {
   W3.world = new THREE.Group(); W3.pivot.add(W3.world);           // مكان الطاولة قدام الكاميرا
   W3.table = new THREE.Group(); W3.world.add(W3.table);           // تلف باللمس
   W3.world.visible = false;
-  buildScene();
-}
 
-// يبني الطاولة والأدوات للقهوة المختارة (ينعاد لما تغيّر نوع القهوة)
-function buildScene() {
-  W3.table.clear(); W3.beans = []; W3.labels = []; $("partlabels").innerHTML = "";
-  const board = C.table(); W3.table.add(board);
-  const glow = makePedestal(C.accent); glow.scale.set(1.25, 1, .8); glow.position.y = -.02; W3.table.add(glow); W3.tableGlow = glow;
+  const board = makeTable(); W3.table.add(board);
+  const glow = makePedestal(); glow.scale.set(1.25, 1, .8); glow.position.y = -.02; W3.table.add(glow); W3.tableGlow = glow;
   const top = board.userData.top;
 
-  W3.slots = C.makers.map((mk, i) => {
-    const slot = new THREE.Group(); slot.position.set(C.slotPos[i][0], top, C.slotPos[i][1]); W3.table.add(slot);
+  const factories = [makeV60, makeScale, makeBrush];
+  W3.slots = factories.map((mk, i) => {
+    const slot = new THREE.Group(); slot.position.set(SLOT_POS[i][0], top, SLOT_POS[i][1]); W3.table.add(slot);
     const holder = new THREE.Group(); slot.add(holder);           // يتحرك لما تختار الأداة
     const spin = new THREE.Group(); holder.add(spin);              // يلف باللمس وقت التركيز
-    const model = mk(); model.scale.setScalar(C.modelS[i]); spin.add(model);
+    const model = mk(); model.scale.setScalar(MODEL_S[i]); spin.add(model);
     const box = new THREE.Box3().setFromObject(model);
     const tip = new THREE.Object3D(); tip.position.set(0, box.max.y + .06, 0); spin.add(tip);   // مكان النقطة
     return { slot, holder, spin, model, tip, s:1, explode:0 };
   });
   // أصوات الأدوات: تشتغل بس للأداة المفتوحة
-  const on = (i) => state.active === i && !state.overlayOff;
-  if (C.id === "v60") {
-    W3.slots[0].model.userData.onDrip = () => { if (on(0)) SFX.drip(); };
-    W3.slots[1].model.userData.onFull = () => { if (on(1)) SFX.beep(); };
-  } else {
-    W3.slots[0].model.userData.onPop = () => { if (on(0)) SFX.pop(); };
-  }
-  W3.pedestal = makePedestal(C.accent); W3.pedestal.visible = false;
-  W3.sparks = new Particles(W3.table, 48, { kind:"spark", color:C.id === "v60" ? 0xffd9a0 : 0xffc89a, additive:true });
+  W3.slots[0].model.userData.onDrip = () => { if (state.active === 0 && !state.overlayOff) SFX.drip(); };
+  W3.slots[1].model.userData.onFull = () => { if (state.active === 1 && !state.overlayOff) SFX.beep(); };
+  W3.pedestal = makePedestal(); W3.pedestal.visible = false;
+  W3.sparks = new Particles(W3.table, 48, { kind:"spark", color:0xffd9a0, additive:true });
 
   // حبوب بن تطفو حول الطاولة
   for (let i = 0; i < 16; i++) {
@@ -314,9 +272,9 @@ function defaultPlacement(camera, out) {
 }
 
 // الطاولة تطلع من الميدالية (أو من نص الشاشة لو رفع صورة) وتطير لمكانها
-let mindar, anchor, anchors = [];
-function launchFromCard(fromCard = true, a = anchor) {
-  anchor = a;
+const TARGETS_SRC = window.TARGETS_URL || "./targets.mind";      // نسخة المعاينة تحمّله من ملف JS بدل .mind
+let mindar, anchor;
+function launchFromCard(fromCard = true) {
   const camera = ENV.camera;
   defaultPlacement(camera, W3.base);
   if (fromCard) {
@@ -340,7 +298,7 @@ function setPhase(ph) {
   state.phase = ph;
   if (ph === "scan" && ENV.mode === "camera") {
     W3.world.visible = false; W3.from = null;
-    anchors.forEach(a => a.visible = false);                         // عشان التعرّف الجاي يطلق الطاولة من جديد
+    anchor.visible = false;                                         // عشان التعرّف الجاي يطلق الطاولة من جديد
     mindar.controller.processVideo(mindar.video);
   }
   if ((ph === "fly" || ph === "idle") && ENV.mode === "camera") mindar.controller.stopProcessVideo();   // نوقف التتبع: يريّح الجوال
@@ -364,7 +322,6 @@ function focus(i) {
   const sl = W3.slots[i];
   sl.spin.add(W3.pedestal); W3.pedestal.visible = true; W3.pedestal.scale.setScalar(.01);
   burst(new THREE.Vector3(0, .25, .12), 26); SFX.sparkle();
-  if (C.id === "turkish" && i === 2) setTimeout(() => SFX.clink(), 250);
   W3.labels = (sl.model.userData.parts || []).map(p => {
     const el = document.createElement("div"); el.className = "plabel"; el.innerHTML = `<i></i>${p.label}`;
     $("partlabels").appendChild(el); return { el, obj:p.obj, at:new THREE.Vector3(...p.at) };
@@ -499,11 +456,11 @@ function tick(t, dt, now) {
   const bt = now - IX.bounceT, bounce = 1 + .1 * Math.exp(-bt / 160) * Math.sin(bt / 38);
   W3.slots.forEach((sl, i) => {
     const focused = state.active === i, other = state.active !== null && !focused;
-    const targetS = focused ? C.focusS[i] * (peek ? 1.38 : 1) * (isWide() ? 1.3 : 1) * (1 - .3 * IX.explode) * IX.zoom * bounce : other ? 0 : 1;
+    const targetS = focused ? FOCUS_S[i] * (peek ? 1.38 : 1) * (isWide() ? 1.3 : 1) * (1 - .3 * IX.explode) * IX.zoom * bounce : other ? 0 : 1;
     sl.s += (targetS - sl.s) * Math.min(1, dt * 7);
     sl.holder.scale.setScalar(Math.max(.0001, sl.s));
     sl.holder.visible = sl.s > .01;
-    const tx = focused ? -C.slotPos[i][0] : 0, tz = focused ? .18 - C.slotPos[i][1] : 0, ty = focused ? .04 : 0;
+    const tx = focused ? -SLOT_POS[i][0] : 0, tz = focused ? .18 - SLOT_POS[i][1] : 0, ty = focused ? .04 : 0;
     sl.holder.position.x += (tx - sl.holder.position.x) * Math.min(1, dt * 6);
     sl.holder.position.y += (ty - sl.holder.position.y) * Math.min(1, dt * 6);
     sl.holder.position.z += (tz - sl.holder.position.z) * Math.min(1, dt * 6);
@@ -516,19 +473,10 @@ function tick(t, dt, now) {
     W3.pedestal.scale.setScalar(.42 * k); W3.pedestal.position.y = -.002; W3.pedestal.userData.tick(t, k); }
   W3.sparks.update(dt);
   // صوت الصب، وصوت الكنس مع كل حركة فرشاة
-  const live = state.phase === "world" && !state.overlayOff;
-  if (C.id === "v60") {
-    SFX.pour(live && state.active === 0 && !!W3.slots[0].model.userData.pouring && W3.slots[0].s > .5);
-    const sw = W3.slots[2].model.userData.sweep || 0;
-    if (live && state.active === 2 && Math.sign(sw) !== Math.sign(W3.lastSweep || 0)) SFX.swish();
-    W3.lastSweep = sw;
-  } else {
-    SFX.pour(false);
-    SFX.boil(live && state.active === 0 && !!W3.slots[0].model.userData.boiling && W3.slots[0].s > .5);   // فقاعات الغليان
-    const turn = Math.floor((W3.slots[1].model.userData.crank || 0) / Math.PI);                         // صوت طحن كل نص لفّة
-    if (live && state.active === 1 && turn !== W3.lastTurn) SFX.grind();
-    W3.lastTurn = turn;
-  }
+  SFX.pour(state.phase === "world" && state.active === 0 && !state.overlayOff && !!W3.slots[0].model.userData.pouring && W3.slots[0].s > .5);
+  const sw = W3.slots[2].model.userData.sweep || 0;
+  if (state.active === 2 && !state.overlayOff && Math.sign(sw) !== Math.sign(W3.lastSweep || 0)) SFX.swish();
+  W3.lastSweep = sw;
 }
 
 // النقاط وأسماء القطع على الشاشة
@@ -585,20 +533,15 @@ async function startCamera() {
   mindar = new MindARThree({ container:$("ar"), imageTargetSrc:TARGETS_SRC, maxTrack:1, uiScanning:"no", uiLoading:"no",
                              filterMinCF:0.0001, filterBeta:0.001 });
   const { renderer, scene, camera } = mindar;
-  // ميداليتين: الـ V60 (٠) والتركي (١). لو مسح ميدالية قهوة ثانية، يتغيّر الثيم لها لحاله
-  anchors = TARGET_COFFEE.map((id, k) => {
-    const a = mindar.addAnchor(k);
-    a.onTargetFound = () => { if (state.phase !== "scan") return; if (C.id !== id) setCoffee(id); launchFromCard(true, a); };
-    return a;
-  });
-  anchor = anchors[0];
+  anchor = mindar.addAnchor(0);
+  anchor.onTargetFound = () => { if (state.phase === "scan") launchFromCard(); };
   build3D(scene, renderer);
   try { await mindar.start(); }
   catch (e) {
     console.error(e);
     // ننظف اللي سوّته المكتبة عشان نقدر نشغّل بدون كاميرا
     try { renderer.setAnimationLoop(null); renderer.domElement.remove(); mindar.cssRenderer?.domElement.remove(); mindar.video?.remove(); renderer.dispose(); } catch {}
-    mindar = null; anchor = null; anchors = [];
+    mindar = null; anchor = null;
     $("b-camera").disabled = false; $("b-camera").textContent = "فتح الكاميرا";
     $("cam-err").textContent = "الكاميرا ما اشتغلت. اسمح للمتصفح يستخدم الكاميرا وتأكد إن الرابط يبدأ بـ https، أو شغّلها بدون كاميرا من الرابط تحت.";
     return false;
@@ -655,15 +598,11 @@ fileIn.onchange = async () => {
   $("bad").hidden = true; $("checking").hidden = false;
   if (ENV.mode === "camera") { mindar.controller.stopProcessVideo(); await new Promise(r => setTimeout(r, 200)); }   // نخلي آخر دورة تتبع تخلص قبل الفحص
   let ok = false;
-  try {
-    const img = await loadImage(f);
-    ok = isOurQR(img);                                                       // false أو نوع القهوة
-    if (!ok) { const k = await matchesCard(img); ok = k >= 0 ? TARGET_COFFEE[k] : false; }
-  } catch (e) { console.error(e); }
+  try { const img = await loadImage(f); ok = isOurQR(img) || await matchesCard(img); } catch (e) { console.error(e); }
   $("checking").hidden = true;
-  if (ok) { if (state.active !== null) closeSheet(); if (C.id !== ok) setCoffee(ok); launchFromCard(false); return; }
+  if (ok) { if (state.active !== null) closeSheet(); launchFromCard(false); return; }
   $("bad").hidden = false; setTimeout(() => $("bad").hidden = true, 4500); buzz(40); SFX.wrong();
-  if (ENV.mode === "camera" && state.phase === "scan") { anchors.forEach(a => a.visible = false); mindar.controller.processVideo(mindar.video); }
+  if (ENV.mode === "camera" && state.phase === "scan") { anchor.visible = false; mindar.controller.processVideo(mindar.video); }
   if (ENV.mode === "nocam" && state.phase === "idle") setTimeout(() => { $("s-how").hidden = false; }, 1800);
 };
 function loadImage(file) {
@@ -677,9 +616,7 @@ function isOurQR(img) {
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
     x.drawImage(img, 0, 0, w, h);
     const q = jsQR(x.getImageData(0, 0, w, h).data, w, h);
-    if (q) { try { const u = new URL(q.data);
-      if (!(u.host === location.host || u.pathname.endsWith("/ar.html"))) return false;
-      return u.searchParams.get("c") === "turkish" ? "turkish" : "v60"; } catch { return false; } }
+    if (q) { try { const u = new URL(q.data); return u.host === location.host || u.pathname.endsWith("/ar.html"); } catch { return false; } }
   }
   return false;
 }
@@ -702,11 +639,9 @@ async function matchesCard(img) {
     const k = Math.min(crop / img.width, crop / img.height) * fill, w = img.width * k, h = img.height * k;
     x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
     const { featurePoints } = await ctrl.detect(c);
-    for (let k = 0; k < TARGET_COFFEE.length; k++) {                        // نجرب الميداليتين
-      const { modelViewTransform } = await ctrl.match(featurePoints, k);
-      if (modelViewTransform) return k;
-    }
+    const { modelViewTransform } = await ctrl.match(featurePoints, 0);
+    if (modelViewTransform) return true;
   }
-  return -1;
+  return false;
 }
-buildPointsUI();
+renderBar();
