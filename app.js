@@ -24,12 +24,9 @@ const state = { visited:new Set(), active:null, tab:0, tabs:[], phase:"idle", ov
 const G = window.GUIDE;
 
 // ================= الشاشات =================
-$("b-begin").onclick = () => { SFX.unlock(); $("s-start").hidden = true; $("s-level").hidden = false; };
-$("lv-back").onclick = () => { $("s-level").hidden = true; $("s-start").hidden = false; };
-const chooseLevel = (lv) => { SFX.unlock(); state.level = lv; state.guideDone = false; $("s-level").hidden = true; $("s-how").hidden = false; };
-$("lv-new").onclick = () => chooseLevel("new");
-$("lv-pro").onclick = () => chooseLevel("pro");
-$("b-back").onclick  = () => { $("s-how").hidden = true; $("s-level").hidden = false; };
+// بدون سؤال الخبرة: الكل يبدأ بخطوات التحضير، ويقدر يسكّرها متى ما بغى
+$("b-begin").onclick = () => { SFX.unlock(); state.level = "new"; state.guideDone = false; $("s-start").hidden = true; $("s-how").hidden = false; };
+$("b-back").onclick  = () => { $("s-how").hidden = true; $("s-start").hidden = false; };
 // صوت ضغطة خفيف لكل الأزرار
 document.addEventListener("click", (e) => { if (e.target.closest?.("button")) SFX.tap(); }, true);
 // ملاحظة: خاصية hidden ما تشتغل على صور SVG، فنستخدم toggleAttribute

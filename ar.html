@@ -178,15 +178,6 @@
   .sheet-open #hotspots .hs { opacity:0; pointer-events:none; }
   #hotspots .hs { transition:opacity .25s; }
   /* شاشة الخبرة */
-  #s-level { padding:calc(40px + var(--safe-t)) 22px calc(24px + var(--safe-b)); justify-content:center; gap:14px; }
-  #s-level h2 { margin:4px 0 0; font-size:36px; font-weight:700; line-height:1.25; }
-  .lv-sub { margin:0 0 10px; font-weight:300; opacity:.85; font-size:16px; }
-  .lv { display:flex; align-items:center; gap:16px; text-align:right; padding:20px 18px; border-radius:20px; background:var(--dark-2); border:1.5px solid var(--line); transition:border-color .15s, background .15s, transform .1s; }
-  .lv:hover { border-color:var(--amber); background:#2f2118; }
-  .lv:active { transform:scale(.98); }
-  .lv-ic { flex:none; width:52px; height:52px; border-radius:50%; background:var(--amber); color:var(--dark); display:grid; place-items:center; font-weight:700; font-size:20px; }
-  .lv b { display:block; font-size:19px; margin-bottom:4px; }
-  .lv small { display:block; font-size:14.5px; font-weight:300; line-height:1.6; opacity:.85; }
   /* الصوت */
   #b-sound { left:18px; top:calc(72px + var(--safe-t)); width:48px; height:44px; }
   #placed, #checking, #bad, #done, #real { top:calc(128px + var(--safe-t)) !important; }
@@ -221,8 +212,6 @@
     #s-start .hero { inset:0; }
     #s-start h1 { font-size:68px; }
     #s-how { align-items:center; }
-    #s-level { align-items:center; }
-    #s-level > * { width:min(560px, 100%); }
     #s-how > * { width:min(620px, 100%); }
     #sheet { top:0; bottom:0; left:auto; right:0; width:420px; max-width:none; max-height:none; margin:0; border-radius:28px 0 0 28px;
              padding:28px 26px 26px; transform:translateX(105%); }
@@ -266,15 +255,6 @@
 </section>
 
 <!-- كيف تستخدمها -->
-<section class="screen" id="s-level" hidden>
-  <div class="eyebrow"><i></i>قبل ما نبدأ</div>
-  <h2>عندك خبرة في الـ V60؟</h2>
-  <p class="lv-sub">على حسب جوابك نرتّب لك التجربة.</p>
-  <button class="lv" id="lv-new"><span class="lv-ic">١</span><span><b>أول مرة أجرّبه</b><small>بنحضّره مع بعض خطوة بخطوة على الطاولة.</small></span></button>
-  <button class="lv" id="lv-pro"><span class="lv-ic">٢</span><span><b>إيه، عندي خبرة</b><small>استكشف الأدوات بنفسك، ومعها نصائح أعمق.</small></span></button>
-  <button class="link link-soft" id="lv-back">رجوع</button>
-</section>
-
 <section class="screen" id="s-how" hidden>
   <h2>كيف تستخدمها؟</h2>
   <div class="step"><span class="n">١</span><div><h3>وجّه الكاميرا على الميدالية</h3><p>تظهر لك الطاولة، وبعدها تقدر تبعد الجوال وتبقى قدامك.</p></div></div>
