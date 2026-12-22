@@ -106,10 +106,15 @@
   .hs.visited .dot::after, .hs.active .dot::after { display:none; }
 
   #bar { position:fixed; left:16px; right:16px; bottom:calc(16px + var(--safe-b)); z-index:11; max-width:480px; margin:auto;
-         background:var(--dark); border-radius:20px; padding:8px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+         background:var(--dark); border-radius:20px; padding:8px; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
   #bar button { height:60px; border-radius:14px; background:var(--amber); color:var(--dark); font-weight:700; font-size:16px; line-height:1.2; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:background .15s; }
   #bar button:hover { background:var(--amber-d); }
   #bar button.visited { background:var(--green); color:#fff; }
+  #bar button.steps { background:var(--cream); color:var(--ink); gap:2px; }               /* زر الخطوات: لون مختلف عن الأدوات */
+  #bar button.steps:hover { background:#fff; }
+  #bar button.steps.visited { background:var(--green); color:#fff; }
+  #bar button.steps svg { width:18px; height:18px; }
+  @media (max-width: 380px) { #bar button { font-size:14.5px; } }
   #bar small { font-size:12px; font-weight:600; opacity:.85; }
 
   /* ---------- البطاقة ---------- */

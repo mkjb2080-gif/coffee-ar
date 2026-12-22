@@ -49,7 +49,13 @@ const barEls = P.map((p, i) => {
   const b = document.createElement("button"); b.onclick = () => openPoint(i);
   $("bar").appendChild(b); return b;
 });
+// زر «الخطوات» آخر الشريط: يفتح خطوات تحضير الـ V60
+const stepsBtn = document.createElement("button"); stepsBtn.className = "steps";
+stepsBtn.onclick = () => { if (state.guide !== null) closeGuide(); else { closeSheet(); openGuide(0); } };
+$("bar").appendChild(stepsBtn);
 function renderBar() {
+  stepsBtn.classList.toggle("visited", state.guideDone);
+  stepsBtn.innerHTML = state.guideDone ? "✓ الخطوات" : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>الخطوات`;
   barEls.forEach((b, i) => {
     const v = state.visited.has(i);
     b.classList.toggle("visited", v);
@@ -138,7 +144,34 @@ function closeGuide() {
   $("sheet").classList.remove("open", "peek"); document.body.classList.remove("sheet-open");
   focus(null); renderBar(); SFX.close();
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden) SFX.pour(false); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) SFX.pour(false); else resumeAfterSleep(); });
+window.addEventListener("pageshow", () => resumeAfterSleep());
+window.addEventListener("focus", () => resumeAfterSleep());
+// لما يتقفل الجوال، المتصفح يوقف الكاميرا (وأحياناً يمسح الرسم)، فتصير الشاشة بنية. هنا نرجّعها بدون تحديث الصفحة
+let resuming = false;
+async function resumeAfterSleep() {
+  if (resuming || document.hidden || ENV.mode !== "camera" || !mindar?.video) return;
+  resuming = true;
+  try {
+    const v = mindar.video, tracks = v.srcObject?.getVideoTracks?.() || [];
+    const dead = !tracks.length || tracks.some(t => t.readyState === "ended" || t.muted);
+    if (dead) {
+      tracks.forEach(t => t.stop());
+      const stream = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:"environment" } });
+      v.srcObject = stream;
+      await new Promise(r => v.readyState >= 1 ? r() : v.addEventListener("loadedmetadata", r, { once:true }));
+      window.dispatchEvent(new Event("resize"));      // لو تغيّر مقاس الصورة، المكتبة ترتّب نفسها
+    }
+    await v.play().catch(() => {});
+    if (state.phase === "scan") { mindar.controller.stopProcessVideo(); mindar.controller.processVideo(v); }
+  } catch (e) { console.warn("resume", e); }
+  finally { resuming = false; }
+}
+// لو المتصفح مسح الرسم ثلاثي الأبعاد وهو مقفول وما رجّعه، نعيد تحميل الصفحة بدل ما تبقى بنية
+document.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  setTimeout(() => { if (ENV.renderer?.getContext?.().isContextLost?.()) location.reload(); }, 2500);
+}, true);
 $("sh-handle").onclick = () => {
   const peek = $("sheet").classList.toggle("peek");
   $("sh-handle").setAttribute("aria-expanded", !peek); $("sh-handle").setAttribute("aria-label", peek ? "تكبير البطاقة" : "تصغير البطاقة");
@@ -291,7 +324,7 @@ function setPhase(ph) {
   if (ph === "world") {
     W3.landT = performance.now();
     // المبتدئ: تبدأ خطوات التحضير لحالها بعد ما تهبط الطاولة
-    if (state.level === "new" && !state.guideDone && state.guide === null)
+    if (false)
       setTimeout(() => { if (state.phase === "world" && state.active === null && state.guide === null && !state.overlayOff) openGuide(0); }, 1500);
     if (!state.overlayOff && ENV.mode === "camera") { $("placed").hidden = false; setTimeout(() => $("placed").hidden = true, 3500); }
   }
