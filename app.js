@@ -38,7 +38,6 @@ const syncSoundBtn = () => { showIcon("ic-snd", !SFX.muted); showIcon("ic-mute",
   $("b-sound").setAttribute("aria-pressed", SFX.muted); $("b-sound").setAttribute("aria-label", SFX.muted ? "تشغيل الصوت" : "كتم الصوت"); };
 $("b-sound").onclick = () => { SFX.unlock(); SFX.setMuted(!SFX.muted); if (SFX.muted) SFX.pour(false); syncSoundBtn(); };
 syncSoundBtn();
-$("demo-dot").onclick = () => { $("demo-dot").classList.add("visited"); $("demo-txt").textContent = "ممتاز! النقطة تصير خضراء بعد ما تزورها"; $("demo-txt").style.color = "var(--green)"; };
 $("b-camera").onclick = () => { askGyro(); startCamera(); };   // إذن الحساس لازم يكون مع ضغطة المستخدم (آيفون)
 
 // ================= النقاط والشريط =================
@@ -163,7 +162,6 @@ $("b-restart").onclick = () => {
   document.body.classList.remove("sheet-open"); focus(null);
   if (state.overlayOff) $("b-eye").click();
   $("done").hidden = true; $("placed").hidden = true; renderBar();
-  $("demo-dot").classList.remove("visited"); $("demo-txt").textContent = "جرّب الآن: اضغط على الدائرة"; $("demo-txt").style.color = "";
   setPhase("idle");
   $("s-start").hidden = false;
 };

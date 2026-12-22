@@ -48,7 +48,25 @@
   .step .n { flex:none; width:46px; height:46px; border-radius:50%; background:var(--amber); color:var(--dark); display:grid; place-items:center; font-weight:700; font-size:18px; }
   .step h3 { margin:2px 0 4px; font-size:18px; font-weight:700; }
   .step p { margin:0; font-size:15px; font-weight:300; line-height:1.7; }
-  .try { display:flex; align-items:center; gap:12px; margin-top:14px; color:var(--amber); font-size:15px; }
+  .step-key { border-color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber); }
+  .chip { display:inline-flex; align-items:center; gap:7px; margin-top:12px; background:var(--dark); border:1px solid var(--line); border-radius:12px; padding:8px 13px; font-weight:600; font-size:14px; }
+  .chip svg { width:18px; height:18px; }
+  .keys-h { font-size:14px; font-weight:600; opacity:.75; margin:6px 2px 8px; }
+  .keys { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .keys span { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; font-size:13.5px; line-height:1.4; padding:12px 6px; background:var(--dark-2); border:1px solid var(--line); border-radius:16px; }
+  .keys .k { width:44px; height:38px; border-radius:11px; background:var(--dark); display:grid; place-items:center; }
+  .keys svg { width:20px; height:20px; }
+  @media (max-height: 720px) {                                  /* جوالات قصيرة مثل iPhone SE */
+    #s-how { padding-top:calc(16px + var(--safe-t)); }
+    #s-how h2 { font-size:28px; margin-bottom:10px; }
+    .step { padding:12px 14px; margin-bottom:8px; }
+    .step .n { width:38px; height:38px; }
+    .chip { margin-top:8px; padding:6px 11px; }
+    .keys span { padding:8px 4px; gap:5px; }
+    .keys .k { height:32px; }
+    .how-actions { padding-top:10px; }
+    #s-how .link { margin-top:6px; padding:6px; }
+  }
   .note { font-size:13.5px; font-weight:300; line-height:1.7; opacity:.8; margin:6px 2px 0; }
   .how-actions { display:grid; grid-template-columns:1fr 2fr; gap:10px; margin-top:auto; padding-top:18px; }
 
@@ -259,11 +277,14 @@
 
 <section class="screen" id="s-how" hidden>
   <h2>كيف تستخدمها؟</h2>
-  <div class="step"><span class="n">١</span><div><h3>وجّه الكاميرا على الميدالية</h3><p>صوّب جوالك على صورة الميدالية لين يتعرّف عليها. بعدها تقدر تبعد الجوال، والطاولة تبقى قدامك.</p></div></div>
-  <div class="step"><span class="n">٢</span><div><h3>اضغط على الدوائر المضيئة</h3><p>كل دائرة مرتبطة بأداة على الطاولة. واسحب بإصبعك عشان تلف الطاولة.</p>
-    <div class="try"><button class="hs" id="demo-dot" style="position:static" aria-label="دائرة تجريبية"><span class="dot"></span></button><span id="demo-txt">جرّب الآن: اضغط على الدائرة</span></div></div></div>
-  <div class="step"><span class="n">٣</span><div><h3>اقرأ ثم أغلق</h3><p>تطلع بطاقة المعلومات من تحت. أغلقها وترجع للمشهد، وتقدر تخفي الطبقة الرقمية متى ما بغيت.</p></div></div>
-  <p class="note">تحتاج ميدالية التجربة. وإذا ما عندك، تكفي صورتها أو صورة الباركود في جوالك: ارفعها من الزر تحت.</p>
+  <div class="step"><span class="n">١</span><div><h3>وجّه الكاميرا على الميدالية</h3><p>تظهر لك الطاولة، وبعدها تقدر تبعد الجوال وتبقى قدامك.</p></div></div>
+  <div class="step step-key"><span class="n">٢</span><div><h3>اختفت الطاولة؟</h3><p>اضغط هذا الزر فوق الشاشة، وترجع قدامك على طول.</p><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>رجّع الطاولة</span></div></div>
+  <div class="keys-h">باقي الأزرار</div>
+  <div class="keys">
+    <span><i class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i>إخفاء المجسمات</span>
+    <span><i class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>تشغيل وكتم الصوت</span>
+    <span><i class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></i>البداية من جديد</span>
+  </div>
   <div class="how-actions">
     <button class="btn btn-ghost" id="b-back">رجوع</button>
     <button class="btn btn-amber" id="b-camera">فتح الكاميرا</button>
@@ -297,7 +318,7 @@
   <div class="toast" id="placed" hidden>تقدر تبعد الجوال الحين، الطاولة بتبقى قدامك</div>
   <div id="worldtools"><button class="pill" id="b-recenter">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
-    <span>ثبّت قدامي</span></button></div>
+    <span>رجّع الطاولة</span></button></div>
   <div class="toast" id="done" hidden>خلصت الجولة! تعرّفت على كل الأدوات ٣/٣</div>
   <div id="hotspots"></div>
   <div id="grab" aria-hidden="true"></div>
