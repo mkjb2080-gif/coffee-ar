@@ -66,28 +66,18 @@ function renderBar() {
 function openPoint(i) {
   if (state.phase !== "world") return;
   if (state.guide !== null) { stopTimer(); state.guide = null; }
-  state.active = i; state.tab = 0;
+  state.active = i;
   const p = P[i];
-  state.tabs = p.tabs.concat(state.level === "pro" && i === 0 && window.PRO_TAB ? [window.PRO_TAB] : []);   // نصائح أعمق لصاحب الخبرة
   $("sh-eyebrow").textContent = p.eyebrow; $("sh-title").textContent = p.title; $("sh-sub").textContent = p.sub;
-  $("sh-tabs").innerHTML = ""; $("sh-prev").hidden = true;
-  state.tabs.forEach((t, k) => {
-    const b = document.createElement("button"); b.role = "tab"; b.textContent = t.name;
-    b.onclick = () => { state.tab = k; renderTab(); };
-    $("sh-tabs").appendChild(b);
-  });
-  renderTab();
+  $("sh-tabs").innerHTML = ""; $("sh-tabs").hidden = true; $("sh-prev").hidden = true;
+  // معلومات عامة بنقاط قصيرة (بدل التبويبات)
+  $("sh-body").innerHTML = `<div class="info-h">معلومات عامة</div><ul class="info">${p.info.map(x => `<li><i></i><span>${x}</span></li>`).join("")}</ul>`;
   const lastLeft = P.every((_, k) => k === i || state.visited.has(k));
   $("sh-next").textContent = lastLeft ? "إنهاء الجولة" : "النقطة اللي بعدها";
   $("sheet").classList.add("open"); $("sheet").classList.remove("peek"); $("sh-handle").setAttribute("aria-expanded", true);
   $("done").hidden = true; $("placed").hidden = true;
   document.body.classList.add("sheet-open"); focus(i);
   renderBar(); SFX.open();
-}
-function renderTab() {
-  const t = state.tabs[state.tab];
-  [...$("sh-tabs").children].forEach((b, k) => b.setAttribute("aria-selected", k === state.tab));
-  $("sh-body").innerHTML = t.list ? `<ul>${t.list.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>${t.text}</p>`;
 }
 function closeSheet() {
   if ($("sheet").classList.contains("open")) SFX.close();
@@ -123,6 +113,7 @@ function openGuide(k) {
   $("sh-eyebrow").textContent = "حضّر أول V60 لك";
   $("sh-title").textContent = st.title;
   $("sh-sub").textContent = `الخطوة ${AR_DIGITS(k + 1)} من ${AR_DIGITS(G.length)}`;
+  $("sh-tabs").hidden = false;
   $("sh-tabs").innerHTML = `<div class="g-progress">${G.map((_, j) => `<i class="${j < k ? "done" : j === k ? "on" : ""}"></i>`).join("")}</div>`;
   $("sh-body").innerHTML = `<p>${st.text}</p>` +
     (st.timer ? `<div class="g-timer"><button id="g-start">ابدأ العدّاد</button><b id="g-left">${AR_DIGITS(st.timer)}</b></div>` : "");
@@ -151,7 +142,6 @@ function closeGuide() {
   $("sheet").classList.remove("open", "peek"); document.body.classList.remove("sheet-open");
   focus(null); renderBar(); SFX.close();
 }
-$("b-guide").onclick = () => openGuide(0);
 document.addEventListener("visibilitychange", () => { if (document.hidden) SFX.pour(false); });
 $("sh-handle").onclick = () => {
   const peek = $("sheet").classList.toggle("peek");

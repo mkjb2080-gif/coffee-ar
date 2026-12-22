@@ -35,7 +35,11 @@
   .eyebrow { display:flex; align-items:center; gap:8px; color:var(--amber); font-size:15px; }
   .eyebrow i { width:14px; height:14px; border-radius:50%; background:var(--amber); box-shadow:0 0 0 4px rgba(240,165,60,.25); }
   #s-start h1 { margin:6px 0 10px; font-size:52px; font-weight:700; line-height:1.15; }
-  #s-start p { margin:0 0 22px; font-size:17px; font-weight:300; line-height:1.9; max-width:30ch; }
+  #s-start .lead { margin:0 0 16px; font-size:18px; font-weight:400; line-height:1.75; max-width:32ch; }
+  .how3 { list-style:none; margin:0 0 20px; padding:0; display:grid; gap:8px; }
+  .how3 li { display:flex; align-items:center; gap:12px; background:rgba(42,29,21,.82); border:1px solid var(--line); border-radius:14px; padding:10px 12px; font-size:16px; }
+  .how3 b { flex:none; width:30px; height:30px; border-radius:50%; background:var(--amber); color:var(--dark); display:grid; place-items:center; font-size:15px; }
+  .start-note { margin:12px 0 0; font-size:14px; font-weight:300; line-height:1.7; opacity:.8; text-align:center; }
 
   /* كيف تستخدمها */
   #s-how { padding:calc(28px + var(--safe-t)) 20px calc(20px + var(--safe-b)); overflow-y:auto; }
@@ -144,6 +148,11 @@
   #sh-body ul { margin:0; padding:0 0 0 0; list-style:none; }
   #sh-body li::before { content:"•"; margin-left:8px; }
   #sh-body p { margin:0; }
+  .info-h { font-size:14px; font-weight:600; color:var(--brown); margin:16px 0 10px; }
+  .info { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .info li { display:flex; align-items:flex-start; gap:10px; background:var(--cream-2); border-radius:14px; padding:12px 14px; font-size:16px; font-weight:400; line-height:1.7; }
+  .info li::before { content:none !important; }
+  .info li i { flex:none; width:8px; height:8px; margin-top:.75em; border-radius:50%; background:var(--amber); }
   #sh-next { margin-top:16px; height:56px; border-radius:16px; border:1.5px solid var(--ink); font-weight:700; font-size:17px; color:var(--ink); }
   #sh-next:hover { background:var(--cream-2); }
 
@@ -165,7 +174,7 @@
   #placed, #checking, #bad, #done, #real { top:calc(128px + var(--safe-t)) !important; }
   #hint3d { top:calc(128px + var(--safe-t)) !important; }
   #worldtools { gap:8px; }
-  @media (max-width: 480px) { #b-recenter span { display:none; } #b-recenter { padding:0 14px; } }
+
   /* خطوات التحضير داخل البطاقة */
   .g-progress { flex:1; display:flex; gap:5px; margin:0; }
   .g-progress i { flex:1; height:5px; border-radius:3px; background:#e6d8c3; transition:background .3s; }
@@ -225,10 +234,16 @@
 <section class="screen" id="s-start">
   <div class="hero"><img src="assets/table.jpg" alt=""></div>
   <div class="content">
-    <div class="eyebrow"><i></i>تجربة واقع معزز</div>
+    <div class="eyebrow"><i></i>تجربة واقع معزز (AR)</div>
     <h1>اكتشف قهوتك</h1>
-    <p>وجّه الكاميرا على ميدالية التجربة، وتطلع لك طاولة قهوة كاملة قدامك. اضغط على الدوائر المضيئة لتعرف تفاصيل كل أداة.</p>
+    <p class="lead">تعرّف على أدوات تحضير قهوة الـ V60 بطريقة تفاعلية، من كاميرا جوالك.</p>
+    <ol class="how3">
+      <li><b>١</b><span>وجّه الكاميرا نحو ميدالية التجربة</span></li>
+      <li><b>٢</b><span>تظهر لك طاولة قهوة ثلاثية الأبعاد</span></li>
+      <li><b>٣</b><span>اضغط على أي أداة لتعرف عنها</span></li>
+    </ol>
     <button class="btn btn-amber" id="b-begin" style="width:100%">ابدأ الجولة</button>
+    <p class="start-note">ما عندك ميدالية؟ تقدر ترفع صورتها، أو تجرّبها على اللابتوب بدون كاميرا.</p>
   </div>
 </section>
 
@@ -282,8 +297,7 @@
   <div class="toast" id="placed" hidden>تقدر تبعد الجوال الحين، الطاولة بتبقى قدامك</div>
   <div id="worldtools"><button class="pill" id="b-recenter">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
-    <span>ثبّت قدامي</span></button>
-    <button class="pill" id="b-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M7 2v2M11 2v2M15 2v2"/></svg><span>خطوات التحضير</span></button></div>
+    <span>ثبّت قدامي</span></button></div>
   <div class="toast" id="done" hidden>خلصت الجولة! تعرّفت على كل الأدوات ٣/٣</div>
   <div id="hotspots"></div>
   <div id="grab" aria-hidden="true"></div>
