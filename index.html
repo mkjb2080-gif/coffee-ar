@@ -256,7 +256,7 @@
   .weights button:hover { background:var(--dark-3); }
   @media (pointer: coarse) { .weights button, #code-copy, #code-link { min-height:44px; } }
   .weights button[aria-pressed="true"] { background:var(--amber); color:var(--dark); }
-  .specimen { font-size:clamp(56px, 9vw, 120px); line-height:1.25; font-weight:600; margin:18px 0 0; outline:none; border-radius:14px; padding:0 8px; transition:background .2s; overflow-wrap:anywhere; caret-color:var(--amber); }
+  .specimen { font-size:clamp(56px, 9vw, 120px); line-height:1.25; font-weight:300; margin:18px 0 0; outline:none; border-radius:14px; padding:0 8px; transition:background .2s; overflow-wrap:anywhere; caret-color:var(--amber); }
   .specimen:hover, .specimen:focus { background:rgba(246,238,226,.04); }
   .spec-hint { margin:0 8px 18px; font-size:13px; opacity:.55; }
   .abc { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:28px; font-weight:400; padding-top:18px; border-top:1px solid var(--line); }
@@ -534,7 +534,7 @@
       <div class="tc-head">
         <div><b>IBM Plex Sans Arabic</b><span>الخط الوحيد في التجربة: واضح على الجوال، ويجمع العربي والإنجليزي بنفس الروح.</span></div>
         <div class="weights" role="group" aria-label="سماكة الخط">
-          <button data-w="300">خفيف</button><button data-w="400">عادي</button><button data-w="600" aria-pressed="true">متوسط</button><button data-w="700">عريض</button>
+          <button data-w="300" aria-pressed="true">خفيف</button><button data-w="400">عادي</button><button data-w="600">متوسط</button><button data-w="700">عريض</button>
         </div>
       </div>
       <div class="specimen" contenteditable="true" spellcheck="false" aria-label="جرّب تكتب هنا">اكتشف قهوتك</div>
@@ -750,7 +750,7 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231853"></script>
+<script src="identity.js?v=202612231857"></script>
 <script type="module" src="hero3d.js?v=202612231556"></script>
 <script src="motion.js?v=202612231556"></script>
 </body>

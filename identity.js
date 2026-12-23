@@ -67,14 +67,27 @@
 
   // ---------- الخط ----------
   const spec = $(".specimen");
-  $$(".weights button").forEach((b) => b.addEventListener("click", () => {
-    $$(".weights button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  const wBtns = $$(".weights button");
+  let wAuto = null, wTouched = false;
+  const stopWeights = () => { clearInterval(wAuto); wAuto = null; };
+  const setWeight = (b) => {
+    wBtns.forEach((x) => x.setAttribute("aria-pressed", x === b));
     const go = () => { spec.style.fontWeight = b.dataset.w; };
     if (reduce || !spec.animate) return go();
     spec.animate([{ opacity:1, filter:"blur(0)" }, { opacity:.2, filter:"blur(6px)" }], { duration:140 }).onfinish = () => {
       go(); spec.animate([{ opacity:.2, filter:"blur(6px)", transform:"scale(.98)" }, { opacity:1, filter:"blur(0)", transform:"none" }], { duration:380, easing:"cubic-bezier(.16,1,.3,1)" });
     };
-  }));
+  };
+  wBtns.forEach((b) => b.addEventListener("click", () => { wTouched = true; stopWeights(); setWeight(b); }));
+  spec.addEventListener("focus", () => { wTouched = true; stopWeights(); });      // بدأ يكتب: نوقف التبديل
+  // مثل الألوان: السماكة تتبدّل لحالها من الخفيف للعريض لين يلمسها الزائر
+  if (!STATIC && !reduce && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !wTouched && !wAuto) {
+        wAuto = setInterval(() => { const k = wBtns.findIndex((b) => b.getAttribute("aria-pressed") === "true"); setWeight(wBtns[(k + 1) % wBtns.length]); }, 2200);
+      } else if (!e.isIntersecting) stopWeights();
+    }, { threshold:.6 }).observe(spec);
+  }
   spec.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); spec.blur(); } });
   spec.addEventListener("blur", () => { if (!spec.textContent.trim()) spec.textContent = "اكتشف قهوتك"; });
   const abc = $(".abc"); abc.innerHTML = abc.textContent.trim().split(/\s+/).map((l) => `<span>${l}</span>`).join("");
