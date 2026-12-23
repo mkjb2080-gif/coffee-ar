@@ -1,18 +1,20 @@
 // مجسم الـ V60 ثلاثي الأبعاد في أول الموقع (نفس مجسم التجربة)
-// تسحبه عشان تلفّه، وضغطة عليه تفك القطع، وضغطة ثانية ترجعها
-// عشان ما يثقّل: صورة ثابتة، وما يرسم إلا وأنت تلمسه لين يهدأ
+// يلف بهدوء لحاله، ويتبع الماوس، وتسحبه بالماوس عشان تلفّه، وبالجوال يتحرك مع حركة الجوال
+// ضغطة عليه: تفك القطع، وضغطة ثانية: ترجعها
+// عشان ما يثقّل: يرسم بس وهو ظاهر في الشاشة، وبدقة أقل في الجوال
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { makeV60 } from "./models.js?v=202612232200";
+import { makeV60 } from "./models.js";
 import { makePedestal } from "./effects.js";
 
 const box = document.querySelector(".hero-3d");
 if (box) {
   const STATIC = /[?&]static\b/.test(location.search);
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: STATIC });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, FINE ? 2 : 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   box.appendChild(renderer.domElement);
@@ -28,50 +30,57 @@ if (box) {
 
   const stage = new THREE.Group(); scene.add(stage);
   const spin = new THREE.Group(); stage.add(spin);
-  const v60 = makeV60({ steam: false }); spin.add(v60);
+  const v60 = makeV60(); spin.add(v60);
   const glow = makePedestal(); glow.scale.setScalar(.9); glow.position.y = -.01; stage.add(glow);
 
-  // وضعية ثابتة: الإبريق يصب، والقهوة نازلة في السيرفر
-  const POSE = 4.3;
-  let rotY = -.5, velY = 0, ex = 0, exT = 0, dragging = false, lastX = 0, moved = 0, raf = 0, last = 0, seen = false;
-  const draw = (dt) => {
-    spin.rotation.y = rotY;
-    stage.scale.setScalar(1 - .2 * ex); stage.position.y = .12 * ex;             // وهو مفكوك يصغر شوي عشان ما ينقص منه شي عند الأطراف
-    v60.userData.tick(POSE, dt, ex); glow.userData.tick(POSE, 1);
-    renderer.render(scene, camera);
-  };
-
-  // يشتغل بس وقت اللمس: لين تخلص اللفّة وتوصل القطع مكانها، وبعدها يوقف تماماً
-  const frame = (now) => {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!dragging) { velY *= Math.pow(.02, dt); rotY += velY * dt * 60; }
-    ex += (exT - ex) * (REDUCE ? 1 : Math.min(1, dt * 4.5));
-    const rest = !dragging && Math.abs(velY) < .0005 && Math.abs(exT - ex) < .002;
-    if (rest) { velY = 0; ex = exT; }
-    draw(dt);
-    raf = rest || document.hidden ? 0 : requestAnimationFrame(frame);
-  };
-  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-
-  const resize = () => {
-    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    draw(seen ? 0 : 1); seen = true;                                             // أول رسمة: الإبريق يكون مايل جاهز
-  };
+  const resize = () => { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(box); resize();
 
-  box.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; moved = 0; velY = 0; box.setPointerCapture(e.pointerId); box.classList.add("grabbing"); });
-  box.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX; lastX = e.clientX; velY = dx * .012; rotY += velY; moved += Math.abs(dx); wake();
-  }, { passive: true });
-  const drop = () => { dragging = false; box.classList.remove("grabbing"); wake(); };
-  box.addEventListener("pointerup", () => {
-    if (!dragging) return; drop();
-    if (moved < 6) { velY = 0; exT = exT ? 0 : 1; dispatchEvent(new CustomEvent("v60-toggle", { detail: !!exT })); }
-  });
-  box.addEventListener("pointercancel", () => { if (dragging) drop(); });           // الجوال: نزل بالصفحة بدل ما يلف
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+  // الحالة: لف تلقائي + الماوس/الجوال + السحب + فك القطع
+  let rotY = -.5, velY = 0, tiltX = 0, tiltTX = 0, aimY = 0, aimTY = 0, ex = 0, exT = 0, dragging = false, lastX = 0, moved = 0;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+  if (FINE) {
+    addEventListener("pointermove", (e) => {
+      const r = box.getBoundingClientRect();
+      if (dragging) { const dx = e.clientX - lastX; lastX = e.clientX; velY = dx * .012; rotY += dx * .012; moved += Math.abs(dx); return; }
+      const inHero = e.clientY < r.bottom + 120;
+      aimTY = inHero ? clamp((e.clientX - (r.left + r.width / 2)) / (r.width * .9), -1, 1) * .55 : 0;
+      tiltTX = inHero ? clamp((e.clientY - (r.top + r.height / 2)) / r.height, -1, 1) * .12 : 0;
+    }, { passive: true });
+    box.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; moved = 0; box.setPointerCapture(e.pointerId); box.classList.add("grabbing"); });
+    const up = () => { if (!dragging) return; dragging = false; box.classList.remove("grabbing"); if (moved < 6) { exT = exT ? 0 : 1; dispatchEvent(new CustomEvent("v60-toggle", { detail: !!exT })); } };
+    box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  } else {
+    // الجوال: لمسة تفك القطع، والمجسم يتحرك مع ميلان الجوال
+    box.addEventListener("click", () => { exT = exT ? 0 : 1; dispatchEvent(new CustomEvent("v60-toggle", { detail: !!exT })); });
+    let b0 = null;
+    addEventListener("deviceorientation", (e) => {
+      if (e.beta == null) return; if (b0 === null) b0 = e.beta; b0 += (e.beta - b0) * .02;
+      aimTY = clamp((e.gamma || 0) / 30, -1, 1) * .6; tiltTX = clamp((e.beta - b0) / 25, -1, 1) * .12;
+    });
+  }
+
+  let on = false, raf = 0, last = performance.now(), t = 0;
+  const minGap = FINE ? 0 : 1000 / 30 - 2;                                     // الجوال: ٣٠ إطار بالثانية تكفي
+  const frame = (now) => {
+    if (now - last < minGap) { raf = on && !document.hidden ? requestAnimationFrame(frame) : 0; return; }
+    const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+    if (!dragging) { velY *= Math.pow(.05, dt); rotY += velY + (REDUCE ? 0 : dt * .28); }
+    aimY += (aimTY - aimY) * Math.min(1, dt * 3); tiltX += (tiltTX - tiltX) * Math.min(1, dt * 3);
+    ex += (exT - ex) * Math.min(1, dt * 3.2);
+    spin.rotation.y = rotY + aimY;
+    stage.rotation.x = tiltX;
+    stage.position.y = REDUCE ? 0 : Math.sin(t * 1.2) * .025;                   // يطفو بهدوء
+    v60.userData.tick(REDUCE ? 0 : t, dt, ex);
+    glow.userData.tick(t, 1);
+    renderer.render(scene, camera);
+    raf = on && !document.hidden ? requestAnimationFrame(frame) : 0;
+  };
+  const start = () => { if (!raf && on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; start(); }, { rootMargin: "60px" }).observe(box);
+  document.addEventListener("visibilitychange", start);
+
+  if (STATIC) { t = 4; v60.userData.tick(4, .016, 0); glow.userData.tick(4, 1); spin.rotation.y = -.5; renderer.render(scene, camera); }
   requestAnimationFrame(() => box.classList.add("ready"));
 }
