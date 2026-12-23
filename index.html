@@ -51,8 +51,6 @@
   .snd-btn .w1, .snd-btn .w2 { opacity:0; transition:opacity .25s; } .snd-btn .x { transition:opacity .25s; }
   .snd-btn[aria-pressed="true"] { border-color:var(--amber); color:var(--amber); }
   .snd-btn[aria-pressed="true"] .w1, .snd-btn[aria-pressed="true"] .w2 { opacity:1; } .snd-btn[aria-pressed="true"] .x { opacity:0; }
-  .snd-btn[aria-pressed="true"] .w2 { animation:sndw 1.8s ease-in-out infinite; }
-  @keyframes sndw { 50% { opacity:.35; } }
   @media (prefers-reduced-motion: reduce) { .snd-btn .w2 { animation:none; } }
   .logo { font-weight:700; font-size:18px; text-decoration:none; display:flex; align-items:center; gap:10px; }
   .logo b { width:30px; height:30px; border-radius:9px; background:var(--amber); color:var(--dark); display:grid; place-items:center; font-size:13px; }
@@ -150,6 +148,11 @@
   .light { background:var(--cream); color:var(--ink); }
   /* أمواج الحليب حول قسم التقنيات */
   #tech { position:relative; }
+  /* مؤشر الماوس حبّة بن: صورة جاهزة يحركها المتصفح نفسه، بدون أي حساب */
+  @media (hover: hover) and (pointer: fine) {
+    html { cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='7.2' ry='10' transform='rotate(28 12 12)' fill='%23F0A53C' stroke='%231B120D' stroke-width='.8'/%3E%3Cpath d='M15.6 4.6c-3.4 2.4-1.2 6.2-3.2 8.4s-3.2 2.2-3.9 6.4' fill='none' stroke='%231B120D' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, auto; }
+    a, button, .btn, .layer, .drop, .sp-copy, .tabs button, .code-tools a, .code-tools button, .weights button { cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='7.2' ry='10' transform='rotate(28 12 12)' fill='%23F0A53C' stroke='%231B120D' stroke-width='.8'/%3E%3Cpath d='M15.6 4.6c-3.4 2.4-1.2 6.2-3.2 8.4s-3.2 2.2-3.9 6.4' fill='none' stroke='%231B120D' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, pointer !important; }
+  }
   .wave { position:absolute; left:0; width:100%; height:70px; display:block; pointer-events:none; }
   .wave-top { bottom:calc(100% - 1px); }
   .wave-bottom { top:calc(100% - 1px); transform:scaleY(-1); }
@@ -157,12 +160,8 @@
   /* حبوب القهوة اللي تطفو في الأقسام البنية */
   .beans { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
   .beans .bn { position:absolute; left:var(--x); top:var(--y); display:block; }
-  .beans svg { display:block; width:var(--s); height:var(--s); opacity:var(--o); color:var(--c, #F0A53C);
-    animation:bob var(--d) ease-in-out var(--dl) infinite alternate; will-change:transform; }
-  .beans.paused { visibility:hidden; } .beans.paused svg { animation-play-state:paused; }
-  @keyframes bob { from { transform:translateY(calc(var(--a) * -1)) rotate(calc(var(--r) * -1)); } to { transform:translateY(var(--a)) rotate(var(--r)); } }
+  .beans svg { display:block; width:var(--s); height:var(--s); opacity:var(--o); color:var(--c, #F0A53C); transform:rotate(var(--r)); }
   .has-beans { position:relative; } .has-beans > .wrap { position:relative; z-index:1; }
-  @media (max-width: 700px) { .beans .bn:nth-child(2n) { display:none; } }
   /* رحلة الحبّة: خط على طرف الصفحة يتعبّى، والحبّة تمشي عليه وتتحول */
   .journey { position:fixed; left:22px; top:96px; bottom:36px; width:30px; z-index:4; pointer-events:none; --p:0; }
   .j-rail { position:absolute; left:3px; top:0; width:24px; height:100%; overflow:visible; }
@@ -173,9 +172,6 @@
   .j-dot { all:unset; position:absolute; left:-4px; top:0; transform:translateY(calc(var(--p) * var(--h, 0px))); width:38px; height:38px; margin-top:-19px; border-radius:50%; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
     background:rgba(27,18,13,.88); box-shadow:0 0 0 1.5px rgba(240,165,60,.55), 0 8px 22px -8px rgba(0,0,0,.6); }
   .j-ic { width:24px; height:24px; overflow:visible; }
-  .j-ic .st { animation:jsteam 2.4s ease-in-out infinite paused; }
-  .journey.hot .j-ic .st { animation-play-state:running; }
-  @keyframes jsteam { 0%, 100% { transform:translateY(0); opacity:.85; } 50% { transform:translateY(-1.5px); opacity:.45; } }
   .j-label { position:absolute; left:46px; top:50%; transform:translate(-6px, -50%); white-space:nowrap; font-size:13px; font-weight:600; color:var(--cream);
     background:rgba(27,18,13,.9); border:1px solid rgba(240,165,60,.4); padding:5px 11px; border-radius:99px; opacity:0; transition:opacity .35s, transform .45s cubic-bezier(.16,1,.3,1); }
   .journey.talk .j-label { opacity:1; transform:translate(0, -50%); }
@@ -185,12 +181,10 @@
     .j-rail, .j-dot { display:none; }
     .journey::after { content:""; position:absolute; inset:0; background:var(--amber); transform:scaleX(var(--p)); transform-origin:right; }
   }
-  @media (prefers-reduced-motion: reduce) { .j-ic .st { animation:none; } }
   /* شعار V60: كوب يتعبّى قهوة مع النزول */
   .logo b.cupfill { position:relative; overflow:hidden; background:var(--dark-3); color:var(--amber); box-shadow:inset 0 0 0 1.5px var(--amber); }
   .logo b.cupfill .lf { position:absolute; inset:0; display:grid; place-items:center; background:var(--amber); color:var(--dark);
     clip-path:inset(calc((1 - var(--p, .22)) * 100%) 0 0 0); transition:clip-path .25s ease-out; }
-  @media (prefers-reduced-motion: reduce) { .beans svg { animation:none; } }
   .light .sec-p { opacity:.8; }
   .stack { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
   .stack .st { background:#fff; border-radius:20px; padding:20px; border:1px solid var(--cream-2); }
@@ -236,7 +230,6 @@
   /* ============ الهوية البصرية ============ */
   .ident { display:grid; grid-template-columns:minmax(260px, .8fr) 1.2fr; gap:28px; align-items:stretch; }
   .cup-stage { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:80px 0 10px; min-height:460px; }
-  .steam.cup-steam { position:absolute; top:0; right:auto; left:50%; transform:translateX(-50%); width:120px; height:150px; }
   .cup { position:relative; width:220px; height:280px; display:flex; flex-direction:column; border:3px solid var(--cream); border-top-width:2px; border-radius:6px 6px 70px 70px; overflow:hidden; background:var(--dark-2); }
   .cup::after { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:linear-gradient(100deg, rgba(255,255,255,.14), transparent 30%, transparent 75%, rgba(255,255,255,.07)); }
   .cup-stage::before { content:""; position:absolute; bottom:72px; left:calc(50% + 104px); width:58px; height:110px; border:3px solid var(--cream); border-left:0; border-radius:0 50px 50px 0; }
@@ -340,14 +333,7 @@
     .pr-card { padding:18px 18px; }
   }
   /* ============ الحركة والتفاعل ============ */
-  .hero-bg { will-change:transform; }
   .hero h1 .w { display:inline-block; }
-  .steam { position:absolute; z-index:1; width:140px; height:190px; right:max(20px, calc((100% - 1120px) / 2 - 10px)); top:40px; fill:none; stroke:var(--cream); stroke-width:6; stroke-linecap:round; opacity:.5; pointer-events:none; }
-  .steam i { position:absolute; inset:0; opacity:0; animation:steam 4.2s ease-in-out infinite; will-change:transform, opacity; }   /* الضباب ثابت داخل كل خيط، والحركة على كرت الشاشة */
-  .steam svg { display:block; width:100%; height:100%; overflow:visible; filter:blur(5px); }
-  .steam i:nth-child(2) { animation-delay:1.4s; } .steam i:nth-child(3) { animation-delay:2.8s; }
-  .steam.paused { visibility:hidden; } .steam.paused i { animation-play-state:paused; }
-  @keyframes steam { 0% { opacity:0; transform:translateY(30px) scaleY(.8); } 30% { opacity:.55; } 100% { opacity:0; transform:translateY(-40px) scaleY(1.15); } }
 
   /* البطاقات تميل مع الماوس، ونور برتقالي يمشي معه */
   .tilt { perspective:900px; }
@@ -356,7 +342,6 @@
     background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(240,165,60,.16), transparent 60%); }
   .tilt:hover > .tilt-in { border-color:rgba(240,165,60,.45); box-shadow:0 24px 50px -20px rgba(0,0,0,.6); }
   .tilt:hover > .tilt-in::after { opacity:1; }
-  .gyro .tilt > .tilt-in::after { opacity:.8; }
   .feat .ic { transition:background .25s, color .25s, transform .35s cubic-bezier(.16,1,.3,1); }
   .tilt:hover .feat .ic { background:var(--amber); color:var(--dark); transform:rotate(-6deg); }
 
@@ -365,17 +350,6 @@
   pre .ln { display:block; min-height:1.75em; }
 
   /* مؤشر الماوس: حبّة قهوة وحلقة برتقالية */
-  .cur-on, .cur-on * { cursor:none !important; }
-  #cur-bean, #cur-ring, .cur-drop { position:fixed; left:0; top:0; pointer-events:none; z-index:9999; }
-  #cur-bean { width:22px; height:22px; margin:-11px 0 0 -11px; }
-  #cur-ring { width:40px; height:40px; margin:-20px 0 0 -20px; border:1.5px solid var(--amber); border-radius:50%; transition:width .3s cubic-bezier(.16,1,.3,1), height .3s cubic-bezier(.16,1,.3,1), margin .3s cubic-bezier(.16,1,.3,1), background .3s, border-color .3s; }
-  #cur-ring.hot { width:66px; height:66px; margin:-33px 0 0 -33px; background:rgba(240,165,60,.12); }
-  #cur-ring.on-light { border-color:var(--brown); }
-  .cur-drop { width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; border:2px solid var(--amber); }
-  #cur-bean, #cur-ring { opacity:0; transition:opacity .2s; }
-  .cur-on #cur-bean, .cur-on #cur-ring { opacity:1; }
-  html:not(.cur-on) #cur-bean, html:not(.cur-on) #cur-ring { display:none; }   /* بدون ماوس: المؤشر ما يكون موجود أصلاً (كان يوسّع الصفحة في الجوال) */
-  .cur-on.cur-out #cur-bean, .cur-on.cur-out #cur-ring { opacity:0; }
 
   ::selection { background:var(--amber); color:var(--dark); }
   .skip { position:fixed; top:10px; right:10px; z-index:50; background:var(--amber); color:var(--dark); font-weight:700; padding:10px 18px; border-radius:12px; text-decoration:none; transform:translateY(-160%); transition:transform .2s; }
@@ -383,7 +357,6 @@
   .specimen:focus-visible { outline:2px solid var(--amber); outline-offset:6px; border-radius:8px; }
   #main:focus { outline:none; }
   a:focus-visible, button:focus-visible { outline:2px solid var(--amber); outline-offset:3px; }
-  @media (prefers-reduced-motion: reduce) { .steam { display:none; } }
 </style>
 </head>
 <body>
@@ -412,7 +385,6 @@
 
 <div class="hero" id="main" tabindex="-1">
   <div class="hero-bg" aria-hidden="true"></div>
-  <div class="steam" aria-hidden="true"><i><svg viewBox="0 0 120 160"><path d="M30 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i><i><svg viewBox="0 0 120 160"><path d="M60 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i><i><svg viewBox="0 0 120 160"><path d="M90 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i></div>
   <div class="wrap">
     <div class="hero-text">
     <div class="eyebrow"><i></i>تجربة واقع معزز</div>
@@ -426,7 +398,7 @@
       </div>
     <div class="hero-3d-wrap">
       <div class="hero-3d" role="img" aria-label="مجسم ثلاثي الأبعاد لأداة V60 مع السيرفر والإبريق"></div>
-      <p class="hero-3d-hint"><span class="fine">اسحب لتلفّه، واضغط عليه لتفكّ قطعه</span><span class="touch">حرّك جوالك، والمس المجسم لتفكّ قطعه</span></p>
+      <p class="hero-3d-hint"><span class="fine">اسحب لتلفّه، واضغط عليه لتفكّ قطعه</span><span class="touch">المس المجسم لتفكّ قطعه</span></p>
     </div>
   </div>
 </div>
@@ -483,7 +455,6 @@
     <p class="sec-p">ألوان من كوب القهوة. اضغط على أي طبقة.</p>
     <div class="ident">
       <div class="cup-stage">
-        <div class="steam cup-steam" aria-hidden="true"><i><svg viewBox="0 0 120 160"><path d="M30 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i><i><svg viewBox="0 0 120 160"><path d="M60 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i><i><svg viewBox="0 0 120 160"><path d="M90 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i></div>
         <div class="cup" role="listbox" aria-label="ألوان التجربة">
           <button class="layer" role="option" data-k="0" style="--c:#F6EEE2;flex:1.1"><span>الكريمي</span></button>
           <button class="layer" role="option" data-k="1" style="--c:#F0A53C;flex:.9"><span>الكهرماني</span></button>
@@ -565,22 +536,18 @@
 <section id="tech" class="light">
   <svg class="wave wave-top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
     <path fill="#EADCC6" d="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z">
-      <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
-        values="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z;M0,16 C220,52 440,54 660,26 C880,4 1120,6 1440,42 L1440,70 L0,70 Z;M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z"/>
+      
     </path>
     <path fill="#F6EEE2" d="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z">
-      <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
-        values="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z;M0,36 C240,64 520,64 780,40 C1040,22 1260,24 1440,52 L1440,70 L0,70 Z;M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z"/>
+      
     </path>
   </svg>
   <svg class="wave wave-bottom" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
     <path fill="#EADCC6" d="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z">
-      <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
-        values="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z;M0,16 C220,52 440,54 660,26 C880,4 1120,6 1440,42 L1440,70 L0,70 Z;M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z"/>
+      
     </path>
     <path fill="#F6EEE2" d="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z">
-      <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
-        values="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z;M0,36 C240,64 520,64 780,40 C1040,22 1260,24 1440,52 L1440,70 L0,70 Z;M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z"/>
+      
     </path>
   </svg>
   <div class="wrap">
@@ -822,12 +789,10 @@ document.getElementById("code-copy").onclick = async () => {
 };
 show(0);
 </script>
-<svg id="cur-bean" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.2" ry="10" transform="rotate(28 12 12)" fill="#F0A53C"/><path d="M15.6 4.6c-3.4 2.4-1.2 6.2-3.2 8.4s-3.2 2.2-3.9 6.4" transform="rotate(0)" fill="none" stroke="#1B120D" stroke-width="1.7" stroke-linecap="round"/></svg>
-<div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231912"></script>
-<script type="module" src="hero3d.js?v=202612232145"></script>
-<script src="motion.js?v=202612232145"></script>
+<script src="identity.js?v=202612232200"></script>
+<script type="module" src="hero3d.js?v=202612232200"></script>
+<script src="motion.js?v=202612232200"></script>
 </body>
 </html>

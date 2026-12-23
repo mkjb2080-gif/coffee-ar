@@ -64,152 +64,38 @@
     addEventListener("v60-toggle", (e) => api.whoosh(e.detail));
     return api;
   })();
-  const visible = (el, cb) => new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin:"80px" }).observe(el);
 
-  // ---------- حبوب قهوة صغيرة تطفو في الأقسام البنية (على الأطراف، خفيفة) ----------
+  // ---------- حبوب قهوة صغيرة على أطراف الأقسام البنية: ثابتة وقليلة ----------
   const BEAN = '<svg viewBox="0 0 24 24"><g transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.4" ry="9.4" fill="currentColor"/><path d="M14.6 4.6c-3.4 2.6-.9 5.6-2.6 7.6s-3 2.4-2.6 7.2" fill="none" stroke="#1B120D" stroke-width="1.5" stroke-linecap="round"/></g></svg>';
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  const beanSets = [];
   const sprinkle = (sec, n) => {
     if (!sec) return; sec.classList.add("has-beans");
     const box = document.createElement("div"); box.className = "beans"; box.setAttribute("aria-hidden", "true");
     for (let i = 0; i < n; i++) {
-      const side = i % 2 ? 1 : 0, x = side ? 84 + rnd() * 13 : 1 + rnd() * 13;      // على الأطراف بعيد عن الكلام
-      box.insertAdjacentHTML("beforeend", `<i class="bn" style="--x:${x.toFixed(1)}%;--y:${(6 + rnd() * 84).toFixed(1)}%">` + BEAN.replace("<svg ", `<svg style="--s:${Math.round(13 + rnd() * 15)}px;--o:${(.16 + rnd() * .16).toFixed(2)};--d:${(4.5 + rnd() * 4).toFixed(1)}s;--dl:${(-rnd() * 6).toFixed(1)}s;--a:${Math.round(5 + rnd() * 8)}px;--r:${Math.round(6 + rnd() * 14)}deg;${rnd() > .6 ? '--c:#C98A4B;' : ''}" `) + "</i>");
+      const x = i % 2 ? 86 + rnd() * 11 : 1 + rnd() * 11, y = 8 + (i + rnd() * .7) / n * 82;      // على الأطراف بعيد عن الكلام، وموزّعة من فوق لتحت
+      box.insertAdjacentHTML("beforeend", `<i class="bn" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%">` + BEAN.replace("<svg ", `<svg style="--s:${Math.round(14 + rnd() * 14)}px;--o:${(.18 + rnd() * .14).toFixed(2)};--r:${Math.round(rnd() * 80 - 40)}deg;${rnd() > .6 ? '--c:#C98A4B;' : ''}" `) + "</i>");
     }
     sec.prepend(box);
-    const set = { sec, on: false, beans: [...box.children].map((el) => ({ el, mx: 0, my: 0, sy: 0, depth: .45 + rnd() * .9,
-      x: gsap.quickTo(el, "x", { duration: 1.6, ease: "power3" }), y: gsap.quickTo(el, "y", { duration: 1.6, ease: "power3" }), r: gsap.quickTo(el, "rotation", { duration: 1.8, ease: "power3" }) })) };
-    visible(sec, (on) => { set.on = on; box.classList.toggle("paused", !on); });       // برا الشاشة توقف
-    beanSets.push(set);
   };
-  sprinkle($("#why"), 11); sprinkle($("#limits"), 9); sprinkle($("#try"), 13); sprinkle($("#features"), 11); sprinkle($("#identity"), 15); sprinkle($(".credit"), 11);
-  // الحبوب تبعد عن الماوس بهدوء كأنها طافية على قهوة، وترجع مكانها؛ والضغطة تبعدها أكثر (قطرة)
-  const place = (b) => { b.x(b.mx); b.y(b.my + b.sy); };                // دفعة الماوس + لحاق التمرير
-  const pushBeans = (set, cx, cy, R, force) => set.beans.forEach((b) => {
-    const r = b.el.getBoundingClientRect(), bx = r.left + r.width / 2 - (gsap.getProperty(b.el, "x") || 0), by = r.top + r.height / 2 - (gsap.getProperty(b.el, "y") || 0);
-    const dx = bx - cx, dy = by - cy, d = Math.hypot(dx, dy);
-    if (d < R) { const k = (1 - d / R) ** 2 * force; b.mx = dx / (d || 1) * k; b.my = dy / (d || 1) * k; } else { b.mx = 0; b.my = 0; }
-    place(b);
-  });
-  const calm = (set) => set.beans.forEach((b) => { b.mx = 0; b.my = 0; place(b); });
-  if (!REDUCE) beanSets.forEach((set) => {
-    let raf = 0, ev = null;
-    set.sec.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; ev = e; if (!raf) raf = requestAnimationFrame(() => { raf = 0; pushBeans(set, ev.clientX, ev.clientY, 140, 34); }); });
-    set.sec.addEventListener("pointerleave", () => calm(set));
-    set.sec.addEventListener("pointerdown", (e) => { pushBeans(set, e.clientX, e.clientY, 260, 70); setTimeout(() => calm(set), 650); });
-  });
-  // التمرير: الحبوب تتأخر شوي وتميل كأنها طافية، كل وحدة حسب عمقها، وترجع مكانها لما توقف
-  if (!REDUCE) {
-    let lastY = scrollY, lastT = performance.now(), stop = 0;
-    addEventListener("scroll", perFrame(() => {
-      const now = performance.now(), vel = (scrollY - lastY) / Math.max(8, now - lastT) * 16; lastY = scrollY; lastT = now;
-      beanSets.forEach((set) => { if (!set.on) return; set.beans.forEach((b) => {
-        b.sy = gsap.utils.clamp(-55, 55, vel * b.depth * 2.2); b.r(gsap.utils.clamp(-28, 28, vel * b.depth * 1.1)); place(b); }); });
-      clearTimeout(stop); stop = setTimeout(() => beanSets.forEach((set) => set.beans.forEach((b) => { b.sy = 0; b.r(0); place(b); })), 140);
-    }), { passive: true });
-  }
+  ["#why", "#limits", "#try", "#features", "#identity", ".credit"].forEach((s) => sprinkle($(s), 4));
 
-  // ---------- أمواج الحليب: سطح سائل يتموج في مكانه، ويتحرك أكثر مع الماوس ----------
-  // نقاط على عرض الموجة، كل نقطة مربوطة بجيرانها (مثل سطح سائل)، والماوس يدفعها، وترجع تهدأ لحالها
-  const waves = $$("svg.wave").map((svg) => {
-    svg.querySelectorAll("animate").forEach((a) => a.remove());
-    const paths = [...svg.querySelectorAll("path")], N = 44;
-    const layers = paths.map((p, li) => ({ p, base: li ? 46 : 32, amp: li ? [5, 3.5] : [7, 4.5], ph: li ? [1.3, 4.1] : [0, 2.2], w: li ? [1.1, .7] : [.8, .55], h: new Float32Array(N + 1), o: new Float32Array(N + 1), v: new Float32Array(N + 1), gain: li ? 1 : .6 }));
-    return { svg, layers, N, on: false, top: svg.classList.contains("wave-top") };
-  });
-  const tech = $("#tech");
-  const STEP = 1 / 60;
-  let acc = 0, hover = 0, hoverT = 0, wt = 0, wRaf = 0, lastT = 0, lastScroll = scrollY, tilt = 0, tiltT = 0;   // tilt: ميلان الجوال
-  const drawWave = (W) => W.layers.forEach((L) => {
-    const pts = [];
-    for (let i = 0; i <= W.N; i++) {
-      const u = i / W.N, x = u * 1440;
-      // موجتين واقفتين: تطلع وتنزل في مكانها (ما تمشي)
-      const idle = L.amp[0] * Math.sin(u * Math.PI * 3 + L.ph[0]) * Math.sin(wt * L.w[0]) + L.amp[1] * Math.sin(u * Math.PI * 5 + L.ph[1]) * Math.sin(wt * L.w[1] + 1.7);
-      const lean = (W.top ? -1 : 1) * (u - .5) * tilt * (L.gain === 1 ? 1 : .75);   // الحليب يميل مع الجوال
-      pts.push([x, L.base + idle * (1 + hover * .5) + L.o[i] + (L.h[i] - L.o[i]) * acc / STEP + lean]);
-    }
-    let d = `M0,${pts[0][1].toFixed(1)}`;
-    for (let i = 0; i < pts.length - 1; i++) {                          // منحنى ناعم يمر بكل النقاط
-      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-    }
-    L.p.setAttribute("d", d + " L1440,70 L0,70 Z");
-  });
-  const stepWaves = (now) => {
-    const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
-    hover += ((hoverT) - hover) * Math.min(1, dt * 3);                     // يسرع شوي ويهدأ بنعومة
-    tilt += (tiltT - tilt) * Math.min(1, dt * 2.2);
-    wt += dt * (1 + hover * .8);
-    // الجوال واللابتوب: لما تنزل بسرعة الحليب يتموج شوي (موجة عريضة وناعمة)
-    const sv = Math.max(-40, Math.min(40, scrollY - lastScroll)); lastScroll = scrollY;
-    // حسبة السطح بخطوات ثابتة (٦٠ بالثانية) مهما كانت سرعة الجهاز: لو كبرت الخطوة على جهاز بطيء تنفلت الموجة وتصير رجّة ما توقف
-    acc = Math.min(acc + dt, STEP * 4); let n = 0; while (acc >= STEP) { acc -= STEP; n++; }
-    waves.forEach((W) => {
-      if (!W.on) return;
-      W.layers.forEach((L) => {
-        if (Math.abs(sv) > 2) for (let i = 0; i <= W.N; i++) L.v[i] += Math.sin(i / W.N * Math.PI * 4 + wt * 1.5) * sv * .008 * L.gain;
-        for (let k = 0; k < n; k++) {
-          L.o.set(L.h);                                                // الوضع السابق: نرسم بينه وبين الجديد عشان تطلع الحركة ناعمة
-          for (let it = 0; it < 2; it++) for (let i = 0; i <= W.N; i++) {
-            const l = L.h[i - 1] ?? L.h[i], r = L.h[i + 1] ?? L.h[i];
-            L.v[i] += (l + r - 2 * L.h[i]) * .28 - L.h[i] * .03 - L.v[i] * .045;
-          }
-          for (let i = 0; i <= W.N; i++) { L.h[i] += L.v[i] * .5; if (Math.abs(L.h[i]) > 20) { L.h[i] = Math.sign(L.h[i]) * 20; L.v[i] = 0; } }
-        }
-      });
-      drawWave(W);
-    });
-    wRaf = waves.some((W) => W.on) ? requestAnimationFrame(stepWaves) : 0;
-  };
-  if (!REDUCE && waves.length) {
-    waves.forEach((W) => visible(W.svg, (on) => { W.on = on;
-      if (on) W.layers.forEach((L) => { L.h.fill(0); L.o.fill(0); L.v.fill(0); });     // ترجع للشاشة: تبدأ هادية
-      if (on && !wRaf) { lastT = 0; acc = 0; lastScroll = scrollY; wRaf = requestAnimationFrame(stepWaves); } }));
-    // الماوس قريب من الحليب: يدفع السطح عند مكانه، وكل ما كان أسرع كانت التموجة أكبر
-    let px = null, py = null;
-    addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      const vx = px === null ? 0 : e.clientX - px, vy = py === null ? 0 : e.clientY - py; px = e.clientX; py = e.clientY;
-      if (!waves.some((W) => W.on)) return;
-      const tr = tech.getBoundingClientRect(); hoverT = e.clientY > tr.top - 90 && e.clientY < tr.bottom + 90 ? 1 : 0;
-      waves.forEach((W) => {
-        if (!W.on) return; const r = W.svg.getBoundingClientRect();
-        if (e.clientY < r.top - 60 || e.clientY > r.bottom + 60) return;
-        const c = (e.clientX - r.left) / r.width * W.N, sp = Math.min(30, Math.hypot(vx, vy)), dir = W.top ? 1 : -1;
-        W.layers.forEach((L) => { for (let i = Math.max(0, Math.floor(c - 4)); i <= Math.min(W.N, Math.ceil(c + 4)); i++) L.v[i] += dir * Math.exp(-((i - c) ** 2) / 5) * sp * .06 * L.gain; });
-        if (sp > 8) SND.slosh(sp);
-      });
+  // ---------- الحليب: الشكل ثابت، ويتموج مرة وحدة لما يظهر أو تمر عليه، وبعدها يهدأ ----------
+  // الحركة تمديد للرسمة نفسها على كرت الشاشة، فما فيه حساب للموجة ولا إعادة رسم
+  if (!REDUCE) $$("svg.wave").forEach((svg) => {
+    const flip = svg.classList.contains("wave-bottom") ? -1 : 1;
+    svg.style.transformOrigin = flip < 0 ? "50% 0%" : "50% 100%";                     // الطرف الملتصق بالحليب ما يتحرك
+    if (flip < 0) svg.style.transform = "translateY(100%) scaleY(-1)";
+    let run = null;
+    const sway = () => {
+      if (run && run.playState === "running") return;
+      run = svg.animate([1, 1.28, .84, 1.1, .97, 1].map((k) => ({ transform: flip < 0 ? `translateY(${k * 100}%) scaleY(${-k})` : `scaleY(${k})` })), { duration: 2600, easing: "ease-in-out" });
+    };
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) sway(); }, { threshold: .4 }).observe(svg);
+    svg.parentElement.addEventListener("pointermove", (e) => {
+      const r = svg.getBoundingClientRect();
+      if (e.clientY > r.top - 40 && e.clientY < r.bottom + 40 && !(run && run.playState === "running")) { sway(); SND.slosh(12); }
     }, { passive: true });
-
-    // الجوال: الحليب يميل مع ميلان الجوال، ولو ميّلته بسرعة يترجرج
-    let g0 = null;
-    addEventListener("deviceorientation", (e) => {
-      if (e.gamma == null) return;
-      if (g0 === null) g0 = e.gamma;
-      g0 += (e.gamma - g0) * .01;                                                 // الوضع اللي تمسك فيه الجوال يصير «المستوي»
-      const nt = Math.max(-1, Math.min(1, (e.gamma - g0) / 30)) * 16, change = nt - tiltT; tiltT = nt;
-      if (Math.abs(change) > .4) waves.forEach((W) => W.on && W.layers.forEach((L) => {
-        for (let i = 0; i <= W.N; i++) L.v[i] += Math.sin(i / W.N * Math.PI * 2 + wt) * change * .35 * L.gain;
-      }));
-      hoverT = Math.abs(change) > .6 ? 1 : hoverT * .98;
-    });
-    // الجوال: تمرّر إصبعك فوق الحليب يتموج تحت إصبعك
-    let tx = null, ty = null;
-    addEventListener("touchmove", (e) => {
-      const t = e.touches[0]; if (!t) return;
-      const vx = tx === null ? 0 : t.clientX - tx, vy = ty === null ? 0 : t.clientY - ty; tx = t.clientX; ty = t.clientY;
-      waves.forEach((W) => {
-        if (!W.on) return; const r = W.svg.getBoundingClientRect();
-        if (t.clientY < r.top - 70 || t.clientY > r.bottom + 70) return;
-        const c = (t.clientX - r.left) / r.width * W.N, sp = Math.min(30, Math.hypot(vx, vy)), dir = W.top ? 1 : -1;
-        W.layers.forEach((L) => { for (let i = Math.max(0, Math.floor(c - 4)); i <= Math.min(W.N, Math.ceil(c + 4)); i++) L.v[i] += dir * Math.exp(-((i - c) ** 2) / 5) * sp * .08 * L.gain; });
-        if (sp > 8) SND.slosh(sp);
-      });
-    }, { passive: true });
-    addEventListener("touchend", () => { tx = ty = null; }, { passive: true });
-  }
+  });
 
   // ---------- شعار V60 فوق: كوب يتعبّى قهوة كل ما نزلت في الصفحة ----------
   const logo = $(".logo b");
@@ -244,7 +130,7 @@
       if (k !== shown) {
         if (shown) gsap.to(groups[shown], { autoAlpha: 0, scale: .3, rotation: -50, duration: REDUCE ? 0 : .35, ease: "power2.in" });
         gsap.fromTo(groups[k], { autoAlpha: 0, scale: .3, rotation: 50 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: REDUCE ? 0 : .7, ease: "back.out(2)", delay: shown && !REDUCE ? .2 : 0 });
-        shown = k; el.classList.toggle("hot", k === "steam");
+        shown = k;
       }
       label.textContent = name; el.classList.add("talk"); clearTimeout(hideT);
       hideT = setTimeout(() => el.classList.remove("talk"), 1800);
@@ -284,16 +170,11 @@
     const Y = (v) => reduce ? 0 : v;
 
     // ---------- اللحظة الأساسية: العنوان يطلع من البخار ----------
-    if (!reduce) {
-      gsap.from(".hero-bg", { scale: 1.18, duration: 2.2, ease: "power2.out" });
-      gsap.from(".steam", { opacity: 0, duration: 1.5, delay: 1 });
-      $$(".steam").forEach((st) => visible(st, (on) => st.classList.toggle("paused", !on)));   // البخار يشتغل بس وهو ظاهر
-    }
     const hero = TL();
     if (reduce) hero.from(".hero-text > *", { opacity: 0, duration: .4, stagger: .06 });
     else hero.from(".hero .eyebrow", { opacity: 0, y: 12, duration: .7 }, .15)
-      .from(".hero h1 .w", { opacity: 0, y: 46, filter: "blur(14px)", duration: 1.1, stagger: .16 }, .25)
-      .from(".hero-text > p", { opacity: 0, y: 18, filter: "blur(6px)", duration: .8 }, .7)
+      .from(".hero h1 .w", { opacity: 0, y: 46, duration: 1.1, stagger: .16 }, .25)
+      .from(".hero-text > p", { opacity: 0, y: 18, duration: .8 }, .7)
       .from(".hero .actions .btn", { opacity: 0, y: 16, duration: .7, stagger: .08 }, .85);
     replay(".hero", hero, "top 95%", "bottom 30%");
 
@@ -345,7 +226,7 @@
     const about = TL().from(".credit .card", { opacity: 0, scale: reduce ? 1 : .96, duration: .8 })
       .from(".author .rule", { scaleX: 0, duration: reduce ? .3 : 1.1 }, .3)
       .from(".author > span", { opacity: 0, y: Y(8), duration: .5 }, .8)
-      .from(".author b .w", { opacity: 0, y: Y(18), filter: reduce ? "none" : "blur(8px)", duration: .8, stagger: .14 }, 1);
+      .from(".author b .w", { opacity: 0, y: Y(18), duration: .8, stagger: .14 }, 1);
     replay(".credit", about, "top 85%", "bottom 15%");
 
     // ---------- الأرقام: تعدّ من الصفر كل مرة (والتكلفة تنزل من ٩٩٩ لين ٠) ----------
@@ -386,39 +267,6 @@
         $(".ident").addEventListener("pointermove", (e) => { const r = cup.getBoundingClientRect(); cy(cl((e.clientX - r.left) / r.width - .5) * 22); cx(cl(.5 - (e.clientY - r.top) / r.height) * 10); });
         $(".ident").addEventListener("pointerleave", () => { cy(0); cx(0); });
       }
-      // الخلفية تتحرك شوي مع الماوس (عمق)
-      const hx = gsap.quickTo(".hero-bg", "x", { duration: 1.2, ease: "power2" }), hy = gsap.quickTo(".hero-bg", "y", { duration: 1.2, ease: "power2" });
-      $(".hero").addEventListener("pointermove", (e) => { hx((e.clientX / innerWidth - .5) * -24); hy((e.clientY / innerHeight - .5) * -16); });
-    }
-
-    // ---------- الجوال: البطاقات تميل وتلمع مع حركة الجوال ----------
-    if (!finePointer && !reduce && "DeviceOrientationEvent" in window) {
-      const cl = gsap.utils.clamp(-1, 1);
-      const cards = $$(".tilt").map((card) => { const inner = card.firstElementChild;
-        return { card, inner, rx: gsap.quickTo(inner, "rotationX", { duration: .8, ease: "power2" }), ry: gsap.quickTo(inner, "rotationY", { duration: .8, ease: "power2" }) }; });
-      const hx = gsap.quickTo(".hero-bg", "x", { duration: 1.2, ease: "power2" }), hy = gsap.quickTo(".hero-bg", "y", { duration: 1.2, ease: "power2" });
-      const cup = $(".cup-stage"); if (cup) gsap.set(cup, { transformPerspective: 900 });
-      const cy = cup ? gsap.quickTo(cup, "rotationY", { duration: 1, ease: "power2" }) : () => {};
-      const io = new IntersectionObserver((es) => es.forEach((en) => { const c = cards.find((x) => x.card === en.target); if (c) c.on = en.isIntersecting; }));
-      cards.forEach((c) => io.observe(c.card));
-      let b0 = null, last = 0;
-      const onTilt = (e) => {
-        if (e.beta == null) return;
-        const now = performance.now(); if (now - last < 33) return; last = now;      // ٣٠ مرة بالثانية تكفي
-        if (b0 === null) b0 = e.beta;
-        b0 += (e.beta - b0) * .02;                       // الوضع اللي تمسك فيه الجوال يصير هو «المستوي» مع الوقت
-        const gx = cl((e.gamma || 0) / 25), gy = cl((e.beta - b0) / 20);
-        document.documentElement.classList.add("gyro");
-        for (const c of cards) {
-          if (!c.on) continue;
-          c.ry(gx * +c.card.dataset.ax * .7); c.rx(-gy * +c.card.dataset.ay * .7);
-          c.inner.style.setProperty("--mx", 50 + gx * 45 + "%"); c.inner.style.setProperty("--my", 50 + gy * 45 + "%");
-        }
-        hx(gx * -20); hy(gy * -12); cy(gx * 18);
-      };
-      addEventListener("deviceorientation", onTilt);                                // أندرويد: يشتغل على طول
-      if (typeof DeviceOrientationEvent.requestPermission === "function")           // آيفون: يطلب الإذن مع أول لمسة
-        addEventListener("touchend", () => DeviceOrientationEvent.requestPermission().catch(() => {}), { once: true });
     }
 
     return () => { $$(".nums b[data-to]").forEach((b) => { b.textContent = fmt(+b.dataset.to) + (b.dataset.suffix || ""); }); };
@@ -446,34 +294,6 @@
     // نعيد ربط التبويبات بالنسخة الجديدة
     $$("#code-tabs button").forEach((b, k) => { b.onclick = () => window.show(k); });
     window.show(0); moveInd(true);
-  }
-
-  // ---------- مؤشر الماوس: حبّة قهوة وحلقة ----------
-  if (finePointer) {
-    const bean = $("#cur-bean"), ring = $("#cur-ring"), root = document.documentElement;
-    root.classList.add("cur-on");
-    const bx = gsap.quickTo(bean, "x", { duration: .12, ease: "power3" }), by = gsap.quickTo(bean, "y", { duration: .12, ease: "power3" });
-    const rx = gsap.quickTo(ring, "x", { duration: .45, ease: "power3" }), ry = gsap.quickTo(ring, "y", { duration: .45, ease: "power3" });
-    let lastX = 0, rot = 0;
-    addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      root.classList.remove("cur-out");
-      bx(e.clientX); by(e.clientY); rx(e.clientX); ry(e.clientY);
-      rot += (e.clientX - lastX) * .6; lastX = e.clientX;                     // الحبة تدور مع الحركة
-      gsap.to(bean, { rotation: rot, duration: .4, ease: "power2", overwrite: "auto" });
-      const t = e.target.closest ? e.target : null;
-      ring.classList.toggle("hot", !!(t && t.closest("a, button")));
-      ring.classList.toggle("on-light", !!(t && t.closest(".light")));
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => root.classList.add("cur-out"));
-    // الضغطة: قطرة قهوة تنتشر
-    addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "mouse") return;
-      gsap.fromTo(bean, { scale: .7 }, { scale: 1, duration: .45, ease: "back.out(3)" });
-      const d = document.createElement("div"); d.className = "cur-drop"; document.body.appendChild(d);
-      gsap.set(d, { x: e.clientX, y: e.clientY });
-      gsap.fromTo(d, { scale: 1, autoAlpha: .9 }, { scale: 5, autoAlpha: 0, duration: .6, ease: "power2.out", onComplete: () => d.remove() });
-    });
   }
 
   addEventListener("load", () => ScrollTrigger.refresh());

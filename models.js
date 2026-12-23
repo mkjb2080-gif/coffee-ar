@@ -117,7 +117,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const dropIn = (u, h) => h * (1 - easeInOut(clamp01(u)));                 // قطعة تنزل لمكانها من فوق
 
 // ---------- V60 كامل: إبريق يصب، فلتر، قمع، سيرفر ----------
-export function makeV60() {
+export function makeV60({ steam: hasSteam = true } = {}) {
   const g = new THREE.Group();
   const server = makeServer(); g.add(server);
   const { cone, filter, setBed } = makeDripper(); g.add(cone, filter);
@@ -177,7 +177,7 @@ export function makeV60() {
       }
       lastPhase = phase;
       steamAcc += dt;
-      if (brewing && steamAcc > .16) { steamAcc = 0;                           // بخار من فوق القمع ومن فوهة الإبريق
+      if (hasSteam && brewing && steamAcc > .16) { steamAcc = 0;                           // بخار من فوق القمع ومن فوهة الإبريق
         const a = Math.random() * 6.28, r = Math.random() * .2;
         steam.spawn(new THREE.Vector3(Math.cos(a) * r, .95, Math.sin(a) * r), new THREE.Vector3((Math.random() - .5) * .05, .2 + Math.random() * .08, 0),
                     { life:2.4, size:.16, op:.32, grow:1.6 });
