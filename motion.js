@@ -38,23 +38,37 @@
       box.insertAdjacentHTML("beforeend", `<i class="bn" style="--x:${x.toFixed(1)}%;--y:${(6 + rnd() * 84).toFixed(1)}%">` + BEAN.replace("<svg ", `<svg style="--s:${Math.round(13 + rnd() * 15)}px;--o:${(.16 + rnd() * .16).toFixed(2)};--d:${(4.5 + rnd() * 4).toFixed(1)}s;--dl:${(-rnd() * 6).toFixed(1)}s;--a:${Math.round(5 + rnd() * 8)}px;--r:${Math.round(6 + rnd() * 14)}deg;${rnd() > .6 ? '--c:#C98A4B;' : ''}" `) + "</i>");
     }
     sec.prepend(box);
-    visible(sec, (on) => box.classList.toggle("paused", !on));       // برا الشاشة توقف
-    const beans = [...box.children].map((el) => ({ el, x: gsap.quickTo(el, "x", { duration: 1.6, ease: "power3" }), y: gsap.quickTo(el, "y", { duration: 1.6, ease: "power3" }) }));
-    beanSets.push({ sec, beans });
+    const set = { sec, on: false, beans: [...box.children].map((el) => ({ el, mx: 0, my: 0, sy: 0, depth: .45 + rnd() * .9,
+      x: gsap.quickTo(el, "x", { duration: 1.6, ease: "power3" }), y: gsap.quickTo(el, "y", { duration: 1.6, ease: "power3" }), r: gsap.quickTo(el, "rotation", { duration: 1.8, ease: "power3" }) })) };
+    visible(sec, (on) => { set.on = on; box.classList.toggle("paused", !on); });       // برا الشاشة توقف
+    beanSets.push(set);
   };
   sprinkle($("#try"), 10); sprinkle($("#features"), 8); sprinkle($("#identity"), 12); sprinkle($(".credit"), 8);
   // الحبوب تبعد عن الماوس بهدوء كأنها طافية على قهوة، وترجع مكانها؛ والضغطة تبعدها أكثر (قطرة)
+  const place = (b) => { b.x(b.mx); b.y(b.my + b.sy); };                // دفعة الماوس + لحاق التمرير
   const pushBeans = (set, cx, cy, R, force) => set.beans.forEach((b) => {
     const r = b.el.getBoundingClientRect(), bx = r.left + r.width / 2 - (gsap.getProperty(b.el, "x") || 0), by = r.top + r.height / 2 - (gsap.getProperty(b.el, "y") || 0);
     const dx = bx - cx, dy = by - cy, d = Math.hypot(dx, dy);
-    if (d < R) { const k = (1 - d / R) ** 2 * force; b.x(dx / (d || 1) * k); b.y(dy / (d || 1) * k); } else { b.x(0); b.y(0); }
+    if (d < R) { const k = (1 - d / R) ** 2 * force; b.mx = dx / (d || 1) * k; b.my = dy / (d || 1) * k; } else { b.mx = 0; b.my = 0; }
+    place(b);
   });
+  const calm = (set) => set.beans.forEach((b) => { b.mx = 0; b.my = 0; place(b); });
   if (!REDUCE) beanSets.forEach((set) => {
     let raf = 0, ev = null;
     set.sec.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; ev = e; if (!raf) raf = requestAnimationFrame(() => { raf = 0; pushBeans(set, ev.clientX, ev.clientY, 140, 34); }); });
-    set.sec.addEventListener("pointerleave", () => set.beans.forEach((b) => { b.x(0); b.y(0); }));
-    set.sec.addEventListener("pointerdown", (e) => { pushBeans(set, e.clientX, e.clientY, 260, 70); setTimeout(() => set.beans.forEach((b) => { b.x(0); b.y(0); }), 650); });
+    set.sec.addEventListener("pointerleave", () => calm(set));
+    set.sec.addEventListener("pointerdown", (e) => { pushBeans(set, e.clientX, e.clientY, 260, 70); setTimeout(() => calm(set), 650); });
   });
+  // التمرير: الحبوب تتأخر شوي وتميل كأنها طافية، كل وحدة حسب عمقها، وترجع مكانها لما توقف
+  if (!REDUCE) {
+    let lastY = scrollY, lastT = performance.now(), stop = 0;
+    addEventListener("scroll", () => {
+      const now = performance.now(), vel = (scrollY - lastY) / Math.max(8, now - lastT) * 16; lastY = scrollY; lastT = now;
+      beanSets.forEach((set) => { if (!set.on) return; set.beans.forEach((b) => {
+        b.sy = gsap.utils.clamp(-55, 55, vel * b.depth * 2.2); b.r(gsap.utils.clamp(-28, 28, vel * b.depth * 1.1)); place(b); }); });
+      clearTimeout(stop); stop = setTimeout(() => beanSets.forEach((set) => set.beans.forEach((b) => { b.sy = 0; b.r(0); place(b); })), 140);
+    }, { passive: true });
+  }
 
   // ---------- أمواج الحليب: سطح سائل يتموج في مكانه، ويتحرك أكثر مع الماوس ----------
   // نقاط على عرض الموجة، كل نقطة مربوطة بجيرانها (مثل سطح سائل)، والماوس يدفعها، وترجع تهدأ لحالها
@@ -130,63 +144,76 @@
   mm.add({ motion: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
     const { reduce } = ctx.conditions;
 
+    // كل حركة دخول تتكرر: تشتغل كل ما دخل العنصر الشاشة (من تحت أو من فوق)،
+    // وترجع لوضعها الأول بهدوء لما يطلع العنصر من الشاشة كامل (عشان ما يختفي قدامك)
+    const replay = (trigger, anim, start = "top 88%", end = "bottom 12%") => {
+      anim.pause(0);
+      ScrollTrigger.create({ trigger, start, end, onEnter: () => anim.restart(), onEnterBack: () => anim.restart() });
+      ScrollTrigger.create({ trigger, start: "top bottom", end: "bottom top", onLeave: () => anim.pause(0), onLeaveBack: () => anim.pause(0) });
+    };
+    const TL = () => gsap.timeline({ paused: true, defaults: { ease: EASE } });
+    const Y = (v) => reduce ? 0 : v;
+
     // ---------- اللحظة الأساسية: العنوان يطلع من البخار ----------
-    const tl = gsap.timeline({ defaults: { ease: EASE } });
-    if (reduce) {
-      tl.from(".hero-text > *", { autoAlpha: 0, duration: .4, stagger: .06 });
-    } else {
-      tl.from(".hero-bg", { scale: 1.18, duration: 2.2, ease: "power2.out" }, 0)
-        .from(".hero .eyebrow", { autoAlpha: 0, y: 12, duration: .7 }, .15)
-        .from(".hero h1 .w", { autoAlpha: 0, y: 46, filter: "blur(14px)", duration: 1.1, stagger: .16 }, .25)
-        .from(".hero-text > p", { autoAlpha: 0, y: 18, filter: "blur(6px)", duration: .8 }, .7)
-        .from(".hero .actions .btn", { autoAlpha: 0, y: 16, duration: .7, stagger: .08 }, .85)
-        .from(".steam", { autoAlpha: 0, duration: 1.5 }, 1);
-      // البخار يوقف لما تنزل عن البداية
+    if (!reduce) {
+      gsap.from(".hero-bg", { scale: 1.18, duration: 2.2, ease: "power2.out" });
+      gsap.from(".steam", { autoAlpha: 0, duration: 1.5, delay: 1 });
       ScrollTrigger.create({ trigger: ".hero", start: "top top", end: "bottom top",
         onToggle: (st) => $(".hero .steam").classList.toggle("paused", !st.isActive) });
     }
+    const hero = TL();
+    if (reduce) hero.from(".hero-text > *", { autoAlpha: 0, duration: .4, stagger: .06 });
+    else hero.from(".hero .eyebrow", { autoAlpha: 0, y: 12, duration: .7 }, .15)
+      .from(".hero h1 .w", { autoAlpha: 0, y: 46, filter: "blur(14px)", duration: 1.1, stagger: .16 }, .25)
+      .from(".hero-text > p", { autoAlpha: 0, y: 18, filter: "blur(6px)", duration: .8 }, .7)
+      .from(".hero .actions .btn", { autoAlpha: 0, y: 16, duration: .7, stagger: .08 }, .85);
+    replay(".hero", hero, "top 95%", "bottom 30%");
 
     // ---------- العناوين: تنكشف من اليمين لليسار مثل اتجاه القراءة ----------
     $$(".sec-h").forEach((h) => {
-      gsap.from(h, { clipPath: reduce ? "inset(0 0 0 0%)" : "inset(0 0 0 100%)", autoAlpha: reduce ? 0 : 1, y: reduce ? 0 : 10, duration: reduce ? .4 : .9, ease: EASE,
-        scrollTrigger: { trigger: h, start: "top 85%", once: true } });
+      const t = TL().from(h, { clipPath: reduce ? "inset(0 0 0 0%)" : "inset(0 0 0 100%)", autoAlpha: reduce ? 0 : 1, y: Y(10), duration: reduce ? .4 : .9 });
       const p = h.nextElementSibling;
-      if (p && p.classList.contains("sec-p")) gsap.from(p, { autoAlpha: 0, y: reduce ? 0 : 12, duration: .7, delay: .15, ease: EASE, scrollTrigger: { trigger: h, start: "top 85%", once: true } });
+      if (p && p.classList.contains("sec-p")) t.from(p, { autoAlpha: 0, y: Y(12), duration: .7 }, .15);
+      replay(h, t, "top 90%", "bottom 8%");
     });
 
-    // ---------- القوائم تطلع كقائمة (مرة وحدة) ----------
-    [".try .tilt", ".feats .tilt", ".stack > div", ".steps li"].forEach((sel) => {
-      gsap.set(sel, { autoAlpha: 0, y: reduce ? 0 : 28, rotationX: reduce ? 0 : -8, transformOrigin: "50% 0%" });
-      ScrollTrigger.batch(sel, { start: "top 92%", once: true,
-        onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, rotationX: 0, duration: .8, ease: EASE, stagger: { each: .08, amount: .4 }, clearProps: "transform" }) });
+    // ---------- القوائم: البطاقات تطلع وحدة ورا الثانية ----------
+    [[".try", ".try > .tilt"], [".feats", ".feats > .tilt"], [".stack", ".stack > .tilt"], [".steps", ".steps li"]].forEach(([box, items]) => {
+      if (!$(box)) return;
+      replay(box, TL().fromTo(items, { autoAlpha: 0, y: Y(28), rotationX: reduce ? 0 : -8, transformOrigin: "50% 0%" },
+        { autoAlpha: 1, y: 0, rotationX: 0, duration: .8, stagger: { each: .08, amount: .4 } }), "top 90%", "bottom 10%");
     });
-    gsap.from(".codes figure", { autoAlpha: 0, scale: reduce ? 1 : .9, duration: .7, ease: "back.out(1.4)", stagger: .12, scrollTrigger: { trigger: ".codes", start: "top 85%", once: true } });
+    replay(".codes", TL().from(".codes figure", { autoAlpha: 0, scale: reduce ? 1 : .9, duration: .7, ease: "back.out(1.4)", stagger: .12 }));
+    $$(".dl-row, .tips").forEach((el) => replay(el, TL().from(el.children, { autoAlpha: 0, y: Y(14), duration: .6, stagger: .08 }), "top 95%", "bottom 5%"));
+
     // الكوب: الألوان تنصبّ طبقة فوق طبقة من تحت
-    const pour = gsap.timeline({ scrollTrigger: { trigger: ".cup", start: "top 80%", once: true }, defaults: { ease: EASE } });
+    const pour = TL();
     if (reduce) pour.from(".cup-stage > *", { autoAlpha: 0, duration: .4 });
     else pour.from(".cup, .saucer", { autoAlpha: 0, y: 24, duration: .7 })
       .from(".cup .layer", { scaleY: 0, duration: .7, stagger: { each: .2, from: "end" }, ease: "power3.out" }, "-=.3")
       .from(".drop", { autoAlpha: 0, scale: 0, rotation: -120, duration: .7, ease: "back.out(2)", clearProps: "transform" }, "-=.2")
       .from(".swatch-panel", { autoAlpha: 0, x: -30, duration: .8 }, .2);
-    gsap.from(".type-card", { autoAlpha: 0, y: reduce ? 0 : 30, duration: .8, ease: EASE, scrollTrigger: { trigger: ".type-card", start: "top 88%", once: true } });
-    if (!reduce) ScrollTrigger.create({ trigger: ".abc", start: "top 85%", once: true,
-      onEnter: () => gsap.from(".abc span", { autoAlpha: 0, y: 14, duration: .5, ease: "back.out(2)", stagger: { each: .025 } }) });
+    replay(".ident", pour, "top 85%", "bottom 15%");
+    const type = TL().from(".type-card", { autoAlpha: 0, y: Y(30), duration: .8 });
+    if (!reduce) type.from(".abc span", { autoAlpha: 0, y: 14, duration: .5, ease: "back.out(2)", stagger: { each: .025 } }, .3);
+    replay(".type-card", type);
 
-    gsap.from(".code-box", { autoAlpha: 0, y: reduce ? 0 : 30, duration: .8, ease: EASE, scrollTrigger: { trigger: ".code-box", start: "top 88%", once: true } });
-    const au = gsap.timeline({ scrollTrigger: { trigger: ".author", start: "top 88%", once: true }, defaults: { ease: EASE } });
-    au.from(".author .rule", { scaleX: 0, duration: reduce ? .3 : 1.1 })
-      .from(".author > span", { autoAlpha: 0, y: reduce ? 0 : 8, duration: .5 }, "-=.6")
-      .from(".author b .w", { autoAlpha: 0, y: reduce ? 0 : 18, filter: reduce ? "none" : "blur(8px)", duration: .8, stagger: .14 }, "-=.3");
-    gsap.from(".credit .card", { autoAlpha: 0, scale: reduce ? 1 : .96, duration: .8, ease: EASE, scrollTrigger: { trigger: ".credit", start: "top 85%", once: true } });
+    replay(".code-box", TL().from(".code-box", { autoAlpha: 0, y: Y(30), duration: .8 }));
+    const about = TL().from(".credit .card", { autoAlpha: 0, scale: reduce ? 1 : .96, duration: .8 })
+      .from(".author .rule", { scaleX: 0, duration: reduce ? .3 : 1.1 }, .3)
+      .from(".author > span", { autoAlpha: 0, y: Y(8), duration: .5 }, .8)
+      .from(".author b .w", { autoAlpha: 0, y: Y(18), filter: reduce ? "none" : "blur(8px)", duration: .8, stagger: .14 }, 1);
+    replay(".credit", about, "top 85%", "bottom 15%");
 
-    // ---------- الأرقام: تعدّ من الصفر (والتكلفة تنزل من ٩٩٩ لين ٠) ----------
+    // ---------- الأرقام: تعدّ من الصفر كل مرة (والتكلفة تنزل من ٩٩٩ لين ٠) ----------
+    const count = TL();
     $$(".nums b[data-to]").forEach((b) => {
       const to = +b.dataset.to, from = +(b.dataset.from || 0), suf = b.dataset.suffix || "", o = { v: from };
       b.textContent = fmt(from) + suf;
-      gsap.to(o, { v: to, duration: reduce ? .6 : (from > to ? 2.2 : 1.8), ease: from > to ? "power3.inOut" : "power2.out",
-        onUpdate: () => { b.textContent = fmt(o.v) + suf; },
-        scrollTrigger: { trigger: ".nums", start: "top 90%", once: true } });
+      count.fromTo(o, { v: from }, { v: to, duration: reduce ? .6 : (from > to ? 2.2 : 1.8), ease: from > to ? "power3.inOut" : "power2.out",
+        onUpdate: () => { b.textContent = fmt(o.v) + suf; } }, 0);
     });
+    replay(".nums", count, "top 92%", "bottom 8%");
 
     // ---------- بطاقات تميل مع الماوس ----------
     if (finePointer && !reduce) {
