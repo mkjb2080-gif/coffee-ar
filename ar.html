@@ -103,7 +103,7 @@
   .toast { position:fixed; left:16px; right:16px; z-index:12; margin:auto; max-width:480px; text-align:center; border-radius:16px; padding:14px 16px; font-weight:700; font-size:15px; }
   #scan .toast { bottom:calc(18px + var(--safe-b)); background:var(--dark); }
   #real { top:calc(80px + var(--safe-t)); background:var(--cream); color:var(--ink); }
-  #done { top:calc(80px + var(--safe-t)); background:var(--green); color:#fff; }
+  #done { top:calc(80px + var(--safe-t)); background:var(--green); color:var(--dark); }
 
   #hotspots { position:fixed; inset:0; z-index:9; pointer-events:none; }
   .hs { position:absolute; left:0; top:0; display:flex; align-items:center; gap:8px; pointer-events:auto; direction:ltr; will-change:transform; }
@@ -124,10 +124,10 @@
          background:var(--dark); border-radius:20px; padding:8px; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
   #bar button { height:60px; border-radius:14px; background:var(--amber); color:var(--dark); font-weight:700; font-size:16px; line-height:1.2; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:background .15s; }
   #bar button:hover { background:var(--amber-d); }
-  #bar button.visited { background:var(--green); color:#fff; }
+  #bar button.visited { background:var(--green); color:var(--dark); }
   #bar button.steps { background:var(--cream); color:var(--ink); gap:2px; }               /* زر الخطوات: لون مختلف عن الأدوات */
   #bar button.steps:hover { background:#fff; }
-  #bar button.steps.visited { background:var(--green); color:#fff; }
+  #bar button.steps.visited { background:var(--green); color:var(--dark); }
   #bar button.steps svg { width:18px; height:18px; }
   @media (max-width: 380px) { #bar button { font-size:14.5px; } }
   #bar small { font-size:12px; font-weight:600; opacity:.85; }

@@ -124,7 +124,7 @@ function openGuide(k) {
   $("sheet").classList.add("open"); $("sheet").classList.remove("peek"); $("sh-handle").setAttribute("aria-expanded", true);
   $("done").hidden = true; $("placed").hidden = true;
   document.body.classList.add("sheet-open");
-  if (changed) focus(st.focus);
+  if (changed) focus(st.focus); else { IX.explodeTo = 0; setExplodeBtn(); }
   renderBar(); SFX.open();
   if (st.timer) $("g-start").onclick = () => {
     let left = st.timer; $("g-start").disabled = true;
@@ -172,10 +172,11 @@ document.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
   setTimeout(() => { if (ENV.renderer?.getContext?.().isContextLost?.()) location.reload(); }, 2500);
 }, true);
-$("sh-handle").onclick = () => {
-  const peek = $("sheet").classList.toggle("peek");
+$("sh-handle").onclick = () => setPeek(!$("sheet").classList.contains("peek"));
+function setPeek(peek) {
+  $("sheet").classList.toggle("peek", peek);
   $("sh-handle").setAttribute("aria-expanded", !peek); $("sh-handle").setAttribute("aria-label", peek ? "تكبير البطاقة" : "تصغير البطاقة");
-};
+}
 
 // ================= العين وإعادة البدء والتثبيت =================
 $("b-eye").onclick = () => {
@@ -360,8 +361,13 @@ function setExplodeBtn() {
   $("b-explode").setAttribute("aria-pressed", on);
   $("b-explode").querySelector("span").textContent = on ? "ركّب القطع" : "فكّ القطع";
 }
-function resetView() { IX.resetting = true; IX.vyaw = IX.vpitch = 0; IX.explodeTo = 0; setExplodeBtn(); buzz(12); }
-$("b-explode").onclick = () => { IX.explodeTo = IX.explodeTo ? 0 : 1; setExplodeBtn(); buzz(10); SFX.swish(); };
+// فك القطع أو تركيبها. على الجوال البطاقة تصغر وقت الفك عشان تبان القطع وأسماؤها، وترجع بعد التركيب
+function setExplode(on) {
+  if (on !== (IX.explodeTo === 1) && !isWide()) setPeek(on);
+  IX.explodeTo = on ? 1 : 0; setExplodeBtn();
+}
+function resetView() { IX.resetting = true; IX.vyaw = IX.vpitch = 0; setExplode(false); buzz(12); }
+$("b-explode").onclick = () => { setExplode(!IX.explodeTo); buzz(10); SFX.swish(); };
 $("b-reset3d").onclick = resetView;
 
 // ================= اللمس =================
@@ -514,11 +520,28 @@ function placeOverlay(camera, r) {
     el.style.transform = `translate(${s.x}px, ${s.y}px)`;
   });
   const showL = IX.explode > .55 && state.active !== null && world;
-  W3.labels.forEach(l => {
-    l.el.style.opacity = showL ? clamp((IX.explode - .55) / .35, 0, 1) : 0;
-    if (!showL) return;
-    const s = project(l.obj, l.at, camera, r);
-    l.el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -50%)`;
+  W3.labels.forEach(l => { l.el.style.opacity = showL ? clamp((IX.explode - .55) / .35, 0, 1) : 0; if (!showL) l.y = undefined; });
+  if (showL) placeLabels(camera, r);
+}
+// أسماء القطع: داخل الشاشة، تحت الأزرار وفوق البطاقة، وما يركب اسم على اسم
+function placeLabels(camera, r) {
+  const GAP = 6, wide = isWide(), sheet = $("sheet").getBoundingClientRect();
+  const minY = $("b-sound").getBoundingClientRect().bottom + GAP;
+  const maxX = (wide ? sheet.left : innerWidth) - GAP, maxY = (wide ? innerHeight : sheet.top) - GAP;
+  const ls = W3.labels.map(l => {
+    const s = project(l.obj, l.at, camera, r), w = l.el.offsetWidth, h = l.el.offsetHeight;
+    return { l, w, h, x:clamp(s.x, GAP + w / 2, maxX - w / 2), y:clamp(s.y, minY + h / 2, maxY - h / 2) };
+  }).sort((a, b) => a.y - b.y);
+  const hit = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + GAP && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + GAP;
+  // ننزّل الاسم تحت اللي قبله، ولو طلعوا عن المساحة نرفعهم من تحت
+  ls.forEach((a, i) => { for (let j = 0; j < i; j++) if (hit(a, ls[j])) a.y = ls[j].y + (a.h + ls[j].h) / 2 + GAP; });
+  for (let i = ls.length - 1; i >= 0; i--) {
+    ls[i].y = Math.min(ls[i].y, maxY - ls[i].h / 2);
+    for (let j = i + 1; j < ls.length; j++) if (hit(ls[i], ls[j])) ls[i].y = ls[j].y - (ls[i].h + ls[j].h) / 2 - GAP;
+  }
+  ls.forEach(({ l, x, y }) => {
+    l.y = l.y === undefined ? y : l.y + (y - l.y) * .25;          // ينتقل بهدوء بدل ما ينط
+    l.el.style.transform = `translate(${x}px, ${l.y}px) translate(-50%, -50%)`;
   });
 }
 
@@ -532,6 +555,7 @@ function runLoop() {
     placeOverlay(camera, renderer.domElement.getBoundingClientRect());
   });
   window.addEventListener("resize", () => {
+    if (ENV.renderer !== renderer) return;                        // وضع قديم انقفل
     if (ENV.mode === "nocam") { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); }
     if (state.phase === "world" || state.phase === "fly") defaultPlacement(camera, W3.base);
   });
@@ -542,11 +566,8 @@ function showUI() {
 }
 
 async function startCamera() {
-  if (state.started) {
-    $("s-how").hidden = true;
-    if (ENV.mode === "camera") setPhase("scan"); else launchFromCard(false);
-    return true;
-  }
+  if (state.started && ENV.mode === "camera") { $("s-how").hidden = true; setPhase("scan"); return true; }
+  if (state.started) stopNoCam();                                 // كان بدون كاميرا: نقفله ونفتح الكاميرا من جديد
   $("b-camera").disabled = true; $("b-camera").textContent = "جاري التشغيل…"; $("cam-err").textContent = "";
   mindar = new MindARThree({ container:$("ar"), imageTargetSrc:TARGETS_SRC, maxTrack:1, uiScanning:"no", uiLoading:"no",
                              filterMinCF:0.0001, filterBeta:0.001 });
@@ -570,6 +591,7 @@ async function startCamera() {
 }
 
 // ================= بدون كاميرا (لابتوب) =================
+const REAL_TEXT = $("real").textContent;
 // نفس التجربة بالضبط، بس الخلفية تصميم بدل الكاميرا، والطاولة تطلع على طول
 function startNoCam(launch = true) {
   if (state.started) { $("s-how").hidden = true; if (launch) launchFromCard(false); return; }
@@ -584,6 +606,15 @@ function startNoCam(launch = true) {
   build3D(scene, renderer);
   showUI(); setPhase("idle"); runLoop();
   if (launch) launchFromCard(false);
+}
+// يقفل وضع «بدون كاميرا» عشان نقدر نفتح الكاميرا بدون تحديث الصفحة
+function stopNoCam() {
+  const { renderer } = ENV;
+  renderer.setAnimationLoop(null); renderer.domElement.remove(); renderer.dispose();
+  Object.assign(ENV, { mode:null, renderer:null, scene:null, camera:null });
+  document.body.classList.remove("nocam");
+  $("real").textContent = REAL_TEXT; $("ui").hidden = true;
+  W3.world = null; W3.from = null; state.started = false;
 }
 $("b-nocam").onclick = () => startNoCam(true);
 
