@@ -36,7 +36,7 @@
 
   /* البداية */
   .hero { position:relative; overflow:hidden; }
-  .hero::before { content:""; position:absolute; inset:0; background:url(assets/table.jpg) center/cover; filter:blur(3px) brightness(.55); transform:scale(1.05); }
+  .hero-bg { position:absolute; inset:-30px; background:url(assets/table.jpg) center/cover; filter:blur(3px) brightness(.55); transform:scale(1.05); }
   .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(to top, var(--dark) 4%, rgba(27,18,13,.35) 60%, rgba(27,18,13,.6)); }
   .hero .wrap { position:relative; z-index:1; padding:110px 0 90px; }
   .hero h1 { margin:10px 0 12px; font-size:clamp(44px, 8vw, 84px); line-height:1.1; font-weight:700; }
@@ -115,6 +115,46 @@
   .credit p { margin:0 0 24px; font-weight:300; font-size:16px; opacity:.9; }
   .credit .actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
   footer { padding:28px 0 40px; text-align:center; font-size:14px; opacity:.6; }
+
+  /* ============ الحركة والتفاعل ============ */
+  .hero-bg { will-change:transform; }
+  .hero h1 .w { display:inline-block; }
+  .steam { position:absolute; z-index:1; width:140px; height:190px; right:max(20px, calc((100% - 1120px) / 2 - 10px)); top:40px; fill:none; stroke:var(--cream); stroke-width:6; stroke-linecap:round; opacity:.5; filter:blur(5px); pointer-events:none; }
+  .steam path { opacity:0; animation:steam 4.2s ease-in-out infinite; }
+  .steam path:nth-child(2) { animation-delay:1.4s; } .steam path:nth-child(3) { animation-delay:2.8s; }
+  .steam.paused path { animation-play-state:paused; }
+  @keyframes steam { 0% { opacity:0; transform:translateY(30px) scaleY(.8); } 30% { opacity:.55; } 100% { opacity:0; transform:translateY(-40px) scaleY(1.15); } }
+
+  /* البطاقات تميل مع الماوس، ونور برتقالي يمشي معه */
+  .tilt { perspective:900px; }
+  .tilt > .tilt-in { height:100%; position:relative; overflow:hidden; transform-style:preserve-3d; will-change:transform; transition:border-color .25s, box-shadow .25s; }
+  .tilt > .tilt-in::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s; border-radius:inherit;
+    background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(240,165,60,.16), transparent 60%); }
+  .tilt:hover > .tilt-in { border-color:rgba(240,165,60,.45); box-shadow:0 24px 50px -20px rgba(0,0,0,.6); }
+  .tilt:hover > .tilt-in::after { opacity:1; }
+  .feat .ic { transition:background .25s, color .25s, transform .35s cubic-bezier(.16,1,.3,1); }
+  .tilt:hover .feat .ic { background:var(--amber); color:var(--dark); transform:translateZ(30px) rotate(-6deg); }
+  .feat h3, .feat p { transform:translateZ(14px); }
+
+  .btn .mag { display:inline-flex; align-items:center; gap:10px; pointer-events:none; }
+  .nums b { font-variant-numeric:tabular-nums; }
+  pre .ln { display:block; min-height:1.75em; }
+
+  /* مؤشر الماوس: حبّة قهوة وحلقة برتقالية */
+  .cur-on, .cur-on * { cursor:none !important; }
+  #cur-bean, #cur-ring, .cur-drop { position:fixed; left:0; top:0; pointer-events:none; z-index:9999; }
+  #cur-bean { width:22px; height:22px; margin:-11px 0 0 -11px; }
+  #cur-ring { width:40px; height:40px; margin:-20px 0 0 -20px; border:1.5px solid var(--amber); border-radius:50%; transition:width .3s cubic-bezier(.16,1,.3,1), height .3s cubic-bezier(.16,1,.3,1), margin .3s cubic-bezier(.16,1,.3,1), background .3s, border-color .3s; }
+  #cur-ring.hot { width:66px; height:66px; margin:-33px 0 0 -33px; background:rgba(240,165,60,.12); }
+  #cur-ring.on-light { border-color:var(--brown); }
+  .cur-drop { width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; border:2px solid var(--amber); }
+  #cur-bean, #cur-ring { opacity:0; transition:opacity .2s; }
+  .cur-on #cur-bean, .cur-on #cur-ring { opacity:1; }
+  .cur-on.cur-out #cur-bean, .cur-on.cur-out #cur-ring { opacity:0; }
+
+  ::selection { background:var(--amber); color:var(--dark); }
+  a:focus-visible, button:focus-visible { outline:2px solid var(--amber); outline-offset:3px; }
+  @media (prefers-reduced-motion: reduce) { .steam { display:none; } }
 </style>
 </head>
 <body>
@@ -133,9 +173,11 @@
 </header>
 
 <div class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <svg class="steam" viewBox="0 0 120 160" aria-hidden="true"><path d="M30 150c-14-22 14-34 0-58s12-36 2-60"/><path d="M60 150c-14-22 14-34 0-58s12-36 2-60"/><path d="M90 150c-14-22 14-34 0-58s12-36 2-60"/></svg>
   <div class="wrap">
     <div class="eyebrow"><i></i>تجربة واقع معزز</div>
-    <h1>اكتشف قهوتك</h1>
+    <h1><span class="w">اكتشف</span> <span class="w">قهوتك</span></h1>
     <p>تجربة تفاعلية تعرّفك على أدوات تحضير قهوة <span class="nw">الـ V60</span>، وتطلع لك طاولة القهوة قدامك.</p>
     <div class="actions">
       <a class="btn btn-amber" href="ar.html">ابدأ التجربة
@@ -203,10 +245,10 @@
       <div><b>GitHub Pages</b><span>يستضيف الموقع مجاناً.</span></div>
     </div>
     <div class="nums">
-      <div><b id="n-lines">١٬٥٠٠+</b>سطر كود</div>
-      <div><b>٣</b>أدوات ثلاثية الأبعاد</div>
-      <div><b>٧</b>خطوات تحضير</div>
-      <div><b>٠ ريال</b>تكلفة البرامج</div>
+      <div><b id="n-lines" data-to="1500" data-suffix="+">١٬٥٠٠+</b>سطر كود</div>
+      <div><b data-to="3">٣</b>أدوات ثلاثية الأبعاد</div>
+      <div><b data-to="7">٧</b>خطوات تحضير</div>
+      <div><b data-to="0" data-from="999" data-suffix=" ريال">٠ ريال</b>تكلفة البرامج</div>
     </div>
   </div>
 </section>
@@ -371,5 +413,10 @@ document.getElementById("code-copy").onclick = async () => {
 };
 show(0);
 </script>
+<svg id="cur-bean" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.2" ry="10" transform="rotate(28 12 12)" fill="#F0A53C"/><path d="M15.6 4.6c-3.4 2.4-1.2 6.2-3.2 8.4s-3.2 2.2-3.9 6.4" transform="rotate(0)" fill="none" stroke="#1B120D" stroke-width="1.7" stroke-linecap="round"/></svg>
+<div id="cur-ring" aria-hidden="true"></div>
+<script src="lib/gsap/gsap.min.js"></script>
+<script src="lib/gsap/ScrollTrigger.min.js"></script>
+<script src="motion.js"></script>
 </body>
 </html>

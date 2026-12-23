@@ -1,0 +1,141 @@
+// الحركة والتفاعل في موقع المشروع (GSAP)
+// كل شي ظاهر من الأساس: لو ما اشتغل هذا الملف، الصفحة تبقى كاملة وواضحة
+(() => {
+  if (!window.gsap || /[?&]static\b/.test(location.search)) return;   // نسخة الـ PDF بدون حركة
+  gsap.registerPlugin(ScrollTrigger);
+
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const AR = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const fmt = (n) => AR(Math.round(n).toLocaleString("en-US")).replace(/,/g, "٬");
+  const EASE = "expo.out";
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // ---------- البطاقات: نلف محتواها في طبقة داخلية عشان تميل هي، والبطاقة نفسها ثابتة تحت الماوس ----------
+  $$(".try .card, .feat").forEach((el) => {
+    const inner = document.createElement("div");
+    inner.className = el.className + " tilt-in";
+    while (el.firstChild) inner.appendChild(el.firstChild);
+    el.className = "tilt"; el.appendChild(inner);
+  });
+  // الأزرار: المحتوى يتحرك (المغناطيس)، والزر ثابت
+  $$(".btn").forEach((b) => { const m = document.createElement("span"); m.className = "mag"; while (b.firstChild) m.appendChild(b.firstChild); b.appendChild(m); });
+
+  const mm = gsap.matchMedia();
+  mm.add({ motion: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
+    const { reduce } = ctx.conditions;
+
+    // ---------- اللحظة الأساسية: العنوان يطلع من البخار ----------
+    const tl = gsap.timeline({ defaults: { ease: EASE } });
+    if (reduce) {
+      tl.from(".hero .wrap > *", { autoAlpha: 0, duration: .4, stagger: .06 });
+    } else {
+      tl.from(".hero-bg", { scale: 1.18, duration: 2.2, ease: "power2.out" }, 0)
+        .from(".hero .eyebrow", { autoAlpha: 0, y: 12, duration: .7 }, .15)
+        .from(".hero h1 .w", { autoAlpha: 0, y: 46, filter: "blur(14px)", duration: 1.1, stagger: .16 }, .25)
+        .from(".hero .wrap > p", { autoAlpha: 0, y: 18, filter: "blur(6px)", duration: .8 }, .7)
+        .from(".hero .actions .btn", { autoAlpha: 0, y: 16, duration: .7, stagger: .08 }, .85)
+        .from(".steam", { autoAlpha: 0, duration: 1.5 }, 1);
+      // البخار يوقف لما تنزل عن البداية
+      ScrollTrigger.create({ trigger: ".hero", start: "top top", end: "bottom top",
+        onToggle: (st) => $(".steam").classList.toggle("paused", !st.isActive) });
+    }
+
+    // ---------- العناوين: تنكشف من اليمين لليسار مثل اتجاه القراءة ----------
+    $$(".sec-h").forEach((h) => {
+      gsap.from(h, { clipPath: reduce ? "inset(0 0 0 0%)" : "inset(0 0 0 100%)", autoAlpha: reduce ? 0 : 1, y: reduce ? 0 : 10, duration: reduce ? .4 : .9, ease: EASE,
+        scrollTrigger: { trigger: h, start: "top 85%", once: true } });
+      const p = h.nextElementSibling;
+      if (p && p.classList.contains("sec-p")) gsap.from(p, { autoAlpha: 0, y: reduce ? 0 : 12, duration: .7, delay: .15, ease: EASE, scrollTrigger: { trigger: h, start: "top 85%", once: true } });
+    });
+
+    // ---------- القوائم تطلع كقائمة (مرة وحدة) ----------
+    [".try .tilt", ".feats .tilt", ".stack > div", ".steps li"].forEach((sel) => {
+      gsap.set(sel, { autoAlpha: 0, y: reduce ? 0 : 28, rotationX: reduce ? 0 : -8, transformOrigin: "50% 0%" });
+      ScrollTrigger.batch(sel, { start: "top 92%", once: true,
+        onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, rotationX: 0, duration: .8, ease: EASE, stagger: { each: .08, amount: .4 }, clearProps: "transform" }) });
+    });
+    gsap.from(".codes figure", { autoAlpha: 0, scale: reduce ? 1 : .9, duration: .7, ease: "back.out(1.4)", stagger: .12, scrollTrigger: { trigger: ".codes", start: "top 85%", once: true } });
+    gsap.from(".code-box", { autoAlpha: 0, y: reduce ? 0 : 30, duration: .8, ease: EASE, scrollTrigger: { trigger: ".code-box", start: "top 88%", once: true } });
+    gsap.from(".credit .card", { autoAlpha: 0, scale: reduce ? 1 : .96, duration: .8, ease: EASE, scrollTrigger: { trigger: ".credit", start: "top 85%", once: true } });
+
+    // ---------- الأرقام: تعدّ من الصفر (والتكلفة تنزل من ٩٩٩ لين ٠) ----------
+    $$(".nums b[data-to]").forEach((b) => {
+      const to = +b.dataset.to, from = +(b.dataset.from || 0), suf = b.dataset.suffix || "", o = { v: from };
+      b.textContent = fmt(from) + suf;
+      gsap.to(o, { v: to, duration: reduce ? .6 : (from > to ? 2.2 : 1.8), ease: from > to ? "power3.inOut" : "power2.out",
+        onUpdate: () => { b.textContent = fmt(o.v) + suf; },
+        scrollTrigger: { trigger: ".nums", start: "top 90%", once: true } });
+    });
+
+    // ---------- بطاقات تميل مع الماوس ----------
+    if (finePointer && !reduce) {
+      $$(".tilt").forEach((card) => {
+        const inner = card.firstElementChild;
+        const rx = gsap.quickTo(inner, "rotationX", { duration: .6, ease: "power3" }), ry = gsap.quickTo(inner, "rotationY", { duration: .6, ease: "power3" });
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+          ry((px - .5) * 14); rx((.5 - py) * 12);
+          inner.style.setProperty("--mx", px * 100 + "%"); inner.style.setProperty("--my", py * 100 + "%");
+        });
+        card.addEventListener("pointerleave", () => { rx(0); ry(0); });
+      });
+      // الأزرار المغناطيسية
+      $$(".btn").forEach((b) => {
+        const m = b.firstElementChild, mx = gsap.quickTo(m, "x", { duration: .5, ease: "power3" }), my = gsap.quickTo(m, "y", { duration: .5, ease: "power3" });
+        b.addEventListener("pointermove", (e) => { const r = b.getBoundingClientRect(); mx((e.clientX - r.left - r.width / 2) * .22); my((e.clientY - r.top - r.height / 2) * .3); });
+        b.addEventListener("pointerleave", () => { mx(0); my(0); });
+      });
+      // الخلفية تتحرك شوي مع الماوس (عمق)
+      const hx = gsap.quickTo(".hero-bg", "x", { duration: 1.2, ease: "power2" }), hy = gsap.quickTo(".hero-bg", "y", { duration: 1.2, ease: "power2" });
+      $(".hero").addEventListener("pointermove", (e) => { hx((e.clientX / innerWidth - .5) * -24); hy((e.clientY / innerHeight - .5) * -16); });
+    }
+
+    return () => { $$(".nums b[data-to]").forEach((b) => { b.textContent = fmt(+b.dataset.to) + (b.dataset.suffix || ""); }); };
+  });
+
+  // ---------- الأكواد: تبديل ناعم، والأسطر تنكتب سطر سطر ----------
+  const baseShow = window.show;
+  if (typeof baseShow === "function") {
+    window.show = function (i) {
+      baseShow(i);
+      const code = $("#code-view");
+      code.innerHTML = code.innerHTML.split("\n").map((l) => `<span class="ln">${l}</span>`).join("");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.fromTo("#code-desc", { autoAlpha: 0 }, { autoAlpha: 1, duration: .35 });
+      gsap.fromTo($$("#code-view .ln"), { autoAlpha: 0, x: reduce ? 0 : -10 }, { autoAlpha: 1, x: 0, duration: .35, ease: "power2.out", stagger: { amount: reduce ? 0 : .45 } });
+    };
+    // نعيد ربط التبويبات بالنسخة الجديدة
+    $$("#code-tabs button").forEach((b, k) => { b.onclick = () => window.show(k); });
+    window.show(0);
+  }
+
+  // ---------- مؤشر الماوس: حبّة قهوة وحلقة ----------
+  if (finePointer) {
+    const bean = $("#cur-bean"), ring = $("#cur-ring"), root = document.documentElement;
+    root.classList.add("cur-on");
+    const bx = gsap.quickTo(bean, "x", { duration: .12, ease: "power3" }), by = gsap.quickTo(bean, "y", { duration: .12, ease: "power3" });
+    const rx = gsap.quickTo(ring, "x", { duration: .45, ease: "power3" }), ry = gsap.quickTo(ring, "y", { duration: .45, ease: "power3" });
+    let lastX = 0, rot = 0;
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      root.classList.remove("cur-out");
+      bx(e.clientX); by(e.clientY); rx(e.clientX); ry(e.clientY);
+      rot += (e.clientX - lastX) * .6; lastX = e.clientX;                     // الحبة تدور مع الحركة
+      gsap.to(bean, { rotation: rot, duration: .4, ease: "power2", overwrite: "auto" });
+      const t = e.target.closest ? e.target : null;
+      ring.classList.toggle("hot", !!(t && t.closest("a, button")));
+      ring.classList.toggle("on-light", !!(t && t.closest(".light")));
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => root.classList.add("cur-out"));
+    // الضغطة: قطرة قهوة تنتشر
+    addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse") return;
+      gsap.fromTo(bean, { scale: .7 }, { scale: 1, duration: .45, ease: "back.out(3)" });
+      const d = document.createElement("div"); d.className = "cur-drop"; document.body.appendChild(d);
+      gsap.set(d, { x: e.clientX, y: e.clientY });
+      gsap.fromTo(d, { scale: 1, autoAlpha: .9 }, { scale: 5, autoAlpha: 0, duration: .6, ease: "power2.out", onComplete: () => d.remove() });
+    });
+  }
+
+  addEventListener("load", () => ScrollTrigger.refresh());
+})();
