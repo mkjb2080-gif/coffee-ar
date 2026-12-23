@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="اكتشف قهوتك: تجربة واقع معزز لأدوات قهوة V60، تصميم محمد خالد بوقري">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="محمد خالد بوقري">
-<link rel="stylesheet" href="fonts/fonts.css?v=202612231436">
+<link rel="stylesheet" href="fonts/fonts.css?v=202612231449">
 <style>
   :root { --dark:#1B120D; --dark-2:#241812; --dark-3:#2E2018; --amber:#F0A53C; --amber-d:#D98E26; --cream:#F6EEE2; --cream-2:#EADCC6; --ink:#2A1B12; --brown:#8A5A33; --green:#3F8F5A; --line:rgba(246,238,226,.12); }
   * { box-sizing:border-box; }
@@ -112,12 +112,17 @@
   #tech + section { padding-top:120px; }
   /* حبوب القهوة اللي تطفو في الأقسام البنية */
   .beans { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
-  .beans svg { position:absolute; width:var(--s); height:var(--s); left:var(--x); top:var(--y); opacity:var(--o); color:var(--c, #F0A53C);
+  .beans .bn { position:absolute; left:var(--x); top:var(--y); display:block; }
+  .beans svg { display:block; width:var(--s); height:var(--s); opacity:var(--o); color:var(--c, #F0A53C);
     animation:bob var(--d) ease-in-out var(--dl) infinite alternate; will-change:transform; }
   .beans.paused svg { animation-play-state:paused; }
   @keyframes bob { from { transform:translateY(calc(var(--a) * -1)) rotate(calc(var(--r) * -1)); } to { transform:translateY(var(--a)) rotate(var(--r)); } }
   .has-beans { position:relative; } .has-beans > .wrap { position:relative; z-index:1; }
-  @media (max-width: 700px) { .beans svg:nth-child(2n) { display:none; } }
+  @media (max-width: 700px) { .beans .bn:nth-child(2n) { display:none; } }
+  /* شعار V60: كوب يتعبّى قهوة مع النزول */
+  .logo b.cupfill { position:relative; overflow:hidden; background:var(--dark-3); color:var(--amber); box-shadow:inset 0 0 0 1.5px var(--amber); }
+  .logo b.cupfill .lf { position:absolute; inset:0; display:grid; place-items:center; background:var(--amber); color:var(--dark);
+    clip-path:inset(calc((1 - var(--p, .22)) * 100%) 0 0 0); transition:clip-path .25s ease-out; }
   @media (prefers-reduced-motion: reduce) { .beans svg { animation:none; } }
   .light .sec-p { opacity:.8; }
   .stack { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
@@ -614,7 +619,7 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231436"></script>
-<script src="motion.js?v=202612231436"></script>
+<script src="identity.js?v=202612231449"></script>
+<script src="motion.js?v=202612231449"></script>
 </body>
 </html>

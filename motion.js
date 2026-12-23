@@ -23,26 +23,108 @@
   // الأزرار: المحتوى يتحرك (المغناطيس)، والزر ثابت
   $$(".btn").forEach((b) => { const m = document.createElement("span"); m.className = "mag"; while (b.firstChild) m.appendChild(b.firstChild); b.appendChild(m); });
 
+  const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const visible = (el, cb) => new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin:"80px" }).observe(el);
+
   // ---------- حبوب قهوة صغيرة تطفو في الأقسام البنية (على الأطراف، خفيفة) ----------
   const BEAN = '<svg viewBox="0 0 24 24"><g transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.4" ry="9.4" fill="currentColor"/><path d="M14.6 4.6c-3.4 2.6-.9 5.6-2.6 7.6s-3 2.4-2.6 7.2" fill="none" stroke="#1B120D" stroke-width="1.5" stroke-linecap="round"/></g></svg>';
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const beanSets = [];
   const sprinkle = (sec, n) => {
     if (!sec) return; sec.classList.add("has-beans");
     const box = document.createElement("div"); box.className = "beans"; box.setAttribute("aria-hidden", "true");
     for (let i = 0; i < n; i++) {
       const side = i % 2 ? 1 : 0, x = side ? 84 + rnd() * 13 : 1 + rnd() * 13;      // على الأطراف بعيد عن الكلام
-      box.insertAdjacentHTML("beforeend", BEAN.replace("<svg ", `<svg style="--x:${x.toFixed(1)}%;--y:${(6 + rnd() * 84).toFixed(1)}%;--s:${Math.round(13 + rnd() * 15)}px;--o:${(.16 + rnd() * .16).toFixed(2)};--d:${(4.5 + rnd() * 4).toFixed(1)}s;--dl:${(-rnd() * 6).toFixed(1)}s;--a:${Math.round(5 + rnd() * 8)}px;--r:${Math.round(6 + rnd() * 14)}deg;${rnd() > .6 ? '--c:#C98A4B;' : ''}" `));
+      box.insertAdjacentHTML("beforeend", `<i class="bn" style="--x:${x.toFixed(1)}%;--y:${(6 + rnd() * 84).toFixed(1)}%">` + BEAN.replace("<svg ", `<svg style="--s:${Math.round(13 + rnd() * 15)}px;--o:${(.16 + rnd() * .16).toFixed(2)};--d:${(4.5 + rnd() * 4).toFixed(1)}s;--dl:${(-rnd() * 6).toFixed(1)}s;--a:${Math.round(5 + rnd() * 8)}px;--r:${Math.round(6 + rnd() * 14)}deg;${rnd() > .6 ? '--c:#C98A4B;' : ''}" `) + "</i>");
     }
     sec.prepend(box);
-    // لما القسم يطلع برا الشاشة، الحبوب توقف (عشان الجوال ما يثقل)
-    new IntersectionObserver(([e]) => box.classList.toggle("paused", !e.isIntersecting)).observe(sec);
+    visible(sec, (on) => box.classList.toggle("paused", !on));       // برا الشاشة توقف
+    const beans = [...box.children].map((el) => ({ el, x: gsap.quickTo(el, "x", { duration: 1.6, ease: "power3" }), y: gsap.quickTo(el, "y", { duration: 1.6, ease: "power3" }) }));
+    beanSets.push({ sec, beans });
   };
   sprinkle($("#try"), 10); sprinkle($("#features"), 8); sprinkle($("#identity"), 12); sprinkle($(".credit"), 8);
-  // أمواج الحليب توقف برا الشاشة، وما تتحرك أبداً لو الجهاز مفعّل تقليل الحركة
-  $$("svg.wave").forEach((w) => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { w.pauseAnimations(); return; }
-    new IntersectionObserver(([e]) => e.isIntersecting ? w.unpauseAnimations() : w.pauseAnimations()).observe(w);
+  // الحبوب تبعد عن الماوس بهدوء كأنها طافية على قهوة، وترجع مكانها؛ والضغطة تبعدها أكثر (قطرة)
+  const pushBeans = (set, cx, cy, R, force) => set.beans.forEach((b) => {
+    const r = b.el.getBoundingClientRect(), bx = r.left + r.width / 2 - (gsap.getProperty(b.el, "x") || 0), by = r.top + r.height / 2 - (gsap.getProperty(b.el, "y") || 0);
+    const dx = bx - cx, dy = by - cy, d = Math.hypot(dx, dy);
+    if (d < R) { const k = (1 - d / R) ** 2 * force; b.x(dx / (d || 1) * k); b.y(dy / (d || 1) * k); } else { b.x(0); b.y(0); }
   });
+  if (!REDUCE) beanSets.forEach((set) => {
+    let raf = 0, ev = null;
+    set.sec.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; ev = e; if (!raf) raf = requestAnimationFrame(() => { raf = 0; pushBeans(set, ev.clientX, ev.clientY, 140, 34); }); });
+    set.sec.addEventListener("pointerleave", () => set.beans.forEach((b) => { b.x(0); b.y(0); }));
+    set.sec.addEventListener("pointerdown", (e) => { pushBeans(set, e.clientX, e.clientY, 260, 70); setTimeout(() => set.beans.forEach((b) => { b.x(0); b.y(0); }), 650); });
+  });
+
+  // ---------- أمواج الحليب: سطح سائل يتموج في مكانه، ويتحرك أكثر مع الماوس ----------
+  // نقاط على عرض الموجة، كل نقطة مربوطة بجيرانها (مثل سطح سائل)، والماوس يدفعها، وترجع تهدأ لحالها
+  const waves = $$("svg.wave").map((svg) => {
+    svg.querySelectorAll("animate").forEach((a) => a.remove());
+    const paths = [...svg.querySelectorAll("path")], N = 44;
+    const layers = paths.map((p, li) => ({ p, base: li ? 46 : 32, amp: li ? [5, 3.5] : [7, 4.5], ph: li ? [1.3, 4.1] : [0, 2.2], w: li ? [1.1, .7] : [.8, .55], h: new Float32Array(N + 1), v: new Float32Array(N + 1), gain: li ? 1 : .6 }));
+    return { svg, layers, N, on: false, top: svg.classList.contains("wave-top") };
+  });
+  const tech = $("#tech");
+  let hover = 0, hoverT = 0, wt = 0, wRaf = 0, lastT = 0, lastScroll = scrollY;
+  const drawWave = (W) => W.layers.forEach((L) => {
+    const pts = [];
+    for (let i = 0; i <= W.N; i++) {
+      const u = i / W.N, x = u * 1440;
+      // موجتين واقفتين: تطلع وتنزل في مكانها (ما تمشي)
+      const idle = L.amp[0] * Math.sin(u * Math.PI * 3 + L.ph[0]) * Math.sin(wt * L.w[0]) + L.amp[1] * Math.sin(u * Math.PI * 5 + L.ph[1]) * Math.sin(wt * L.w[1] + 1.7);
+      pts.push([x, L.base + idle * (1 + hover * .5) + L.h[i]]);
+    }
+    let d = `M0,${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {                          // منحنى ناعم يمر بكل النقاط
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    L.p.setAttribute("d", d + " L1440,70 L0,70 Z");
+  });
+  const stepWaves = (now) => {
+    const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+    hover += ((hoverT) - hover) * Math.min(1, dt * 3);                     // يسرع شوي ويهدأ بنعومة
+    wt += dt * (1 + hover * .8);
+    // الجوال واللابتوب: لما تنزل بسرعة الحليب يترجرج شوي
+    const sv = Math.max(-40, Math.min(40, scrollY - lastScroll)); lastScroll = scrollY;
+    waves.forEach((W) => {
+      if (!W.on) return;
+      W.layers.forEach((L) => {
+        if (Math.abs(sv) > 2) for (let i = 0; i <= W.N; i++) L.v[i] += Math.sin(i * .9 + wt * 3) * sv * .012 * L.gain;
+        for (let it = 0; it < 2; it++) for (let i = 0; i <= W.N; i++) {
+          const l = L.h[i - 1] ?? L.h[i], r = L.h[i + 1] ?? L.h[i];
+          L.v[i] += ((l + r - 2 * L.h[i]) * .28 - L.h[i] * .03 - L.v[i] * .045) * dt * 60;
+        }
+        for (let i = 0; i <= W.N; i++) { L.h[i] += L.v[i] * dt * 60 * .5; L.h[i] = Math.max(-20, Math.min(20, L.h[i])); }
+      });
+      drawWave(W);
+    });
+    wRaf = waves.some((W) => W.on) ? requestAnimationFrame(stepWaves) : 0;
+  };
+  if (!REDUCE && waves.length) {
+    waves.forEach((W) => visible(W.svg, (on) => { W.on = on; if (on && !wRaf) { lastT = 0; wRaf = requestAnimationFrame(stepWaves); } }));
+    // الماوس قريب من الحليب: يدفع السطح عند مكانه، وكل ما كان أسرع كانت التموجة أكبر
+    let px = null, py = null;
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const vx = px === null ? 0 : e.clientX - px, vy = py === null ? 0 : e.clientY - py; px = e.clientX; py = e.clientY;
+      const tr = tech.getBoundingClientRect(); hoverT = e.clientY > tr.top - 90 && e.clientY < tr.bottom + 90 ? 1 : 0;
+      waves.forEach((W) => {
+        if (!W.on) return; const r = W.svg.getBoundingClientRect();
+        if (e.clientY < r.top - 60 || e.clientY > r.bottom + 60) return;
+        const c = (e.clientX - r.left) / r.width * W.N, sp = Math.min(30, Math.hypot(vx, vy)), dir = W.top ? 1 : -1;
+        W.layers.forEach((L) => { for (let i = Math.max(0, Math.floor(c - 4)); i <= Math.min(W.N, Math.ceil(c + 4)); i++) L.v[i] += dir * Math.exp(-((i - c) ** 2) / 5) * sp * .06 * L.gain; });
+      });
+    }, { passive: true });
+  }
+
+  // ---------- شعار V60 فوق: كوب يتعبّى قهوة كل ما نزلت في الصفحة ----------
+  const logo = $(".logo b");
+  if (logo) {
+    logo.classList.add("cupfill"); logo.innerHTML = `<span>${logo.textContent}</span><i class="lf" aria-hidden="true"><span>${logo.textContent}</span></i>`;
+    const setFill = () => { const max = document.documentElement.scrollHeight - innerHeight; logo.style.setProperty("--p", (.22 + .78 * Math.min(1, Math.max(0, scrollY / (max || 1)))).toFixed(3)); };
+    setFill(); addEventListener("scroll", setFill, { passive: true }); addEventListener("resize", setFill);
+  }
 
   const mm = gsap.matchMedia();
   mm.add({ motion: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
