@@ -79,14 +79,15 @@
     return { svg, layers, N, on: false, top: svg.classList.contains("wave-top") };
   });
   const tech = $("#tech");
-  let hover = 0, hoverT = 0, wt = 0, wRaf = 0, lastT = 0, lastScroll = scrollY;
+  let hover = 0, hoverT = 0, wt = 0, wRaf = 0, lastT = 0, lastScroll = scrollY, tilt = 0, tiltT = 0;   // tilt: ميلان الجوال
   const drawWave = (W) => W.layers.forEach((L) => {
     const pts = [];
     for (let i = 0; i <= W.N; i++) {
       const u = i / W.N, x = u * 1440;
       // موجتين واقفتين: تطلع وتنزل في مكانها (ما تمشي)
       const idle = L.amp[0] * Math.sin(u * Math.PI * 3 + L.ph[0]) * Math.sin(wt * L.w[0]) + L.amp[1] * Math.sin(u * Math.PI * 5 + L.ph[1]) * Math.sin(wt * L.w[1] + 1.7);
-      pts.push([x, L.base + idle * (1 + hover * .5) + L.h[i]]);
+      const lean = (W.top ? -1 : 1) * (u - .5) * tilt * (L.gain === 1 ? 1 : .75);   // الحليب يميل مع الجوال
+      pts.push([x, L.base + idle * (1 + hover * .5) + L.h[i] + lean]);
     }
     let d = `M0,${pts[0][1].toFixed(1)}`;
     for (let i = 0; i < pts.length - 1; i++) {                          // منحنى ناعم يمر بكل النقاط
@@ -98,6 +99,7 @@
   const stepWaves = (now) => {
     const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
     hover += ((hoverT) - hover) * Math.min(1, dt * 3);                     // يسرع شوي ويهدأ بنعومة
+    tilt += (tiltT - tilt) * Math.min(1, dt * 2.2);
     wt += dt * (1 + hover * .8);
     // الجوال واللابتوب: لما تنزل بسرعة الحليب يترجرج شوي
     const sv = Math.max(-40, Math.min(40, scrollY - lastScroll)); lastScroll = scrollY;
@@ -130,6 +132,32 @@
         W.layers.forEach((L) => { for (let i = Math.max(0, Math.floor(c - 4)); i <= Math.min(W.N, Math.ceil(c + 4)); i++) L.v[i] += dir * Math.exp(-((i - c) ** 2) / 5) * sp * .06 * L.gain; });
       });
     }, { passive: true });
+
+    // الجوال: الحليب يميل مع ميلان الجوال، ولو ميّلته بسرعة يترجرج
+    let g0 = null;
+    addEventListener("deviceorientation", (e) => {
+      if (e.gamma == null) return;
+      if (g0 === null) g0 = e.gamma;
+      g0 += (e.gamma - g0) * .01;                                                 // الوضع اللي تمسك فيه الجوال يصير «المستوي»
+      const nt = Math.max(-1, Math.min(1, (e.gamma - g0) / 30)) * 16, change = nt - tiltT; tiltT = nt;
+      if (Math.abs(change) > .4) waves.forEach((W) => W.on && W.layers.forEach((L) => {
+        for (let i = 0; i <= W.N; i++) L.v[i] += Math.sin(i / W.N * Math.PI * 2 + wt) * change * .35 * L.gain;
+      }));
+      hoverT = Math.abs(change) > .6 ? 1 : hoverT * .98;
+    });
+    // الجوال: تمرّر إصبعك فوق الحليب يتموج تحت إصبعك
+    let tx = null, ty = null;
+    addEventListener("touchmove", (e) => {
+      const t = e.touches[0]; if (!t) return;
+      const vx = tx === null ? 0 : t.clientX - tx, vy = ty === null ? 0 : t.clientY - ty; tx = t.clientX; ty = t.clientY;
+      waves.forEach((W) => {
+        if (!W.on) return; const r = W.svg.getBoundingClientRect();
+        if (t.clientY < r.top - 70 || t.clientY > r.bottom + 70) return;
+        const c = (t.clientX - r.left) / r.width * W.N, sp = Math.min(30, Math.hypot(vx, vy)), dir = W.top ? 1 : -1;
+        W.layers.forEach((L) => { for (let i = Math.max(0, Math.floor(c - 4)); i <= Math.min(W.N, Math.ceil(c + 4)); i++) L.v[i] += dir * Math.exp(-((i - c) ** 2) / 5) * sp * .08 * L.gain; });
+      });
+    }, { passive: true });
+    addEventListener("touchend", () => { tx = ty = null; }, { passive: true });
   }
 
   // ---------- شعار V60 فوق: كوب يتعبّى قهوة كل ما نزلت في الصفحة ----------
@@ -139,6 +167,48 @@
     const setFill = () => { const max = document.documentElement.scrollHeight - innerHeight; logo.style.setProperty("--p", (.22 + .78 * Math.min(1, Math.max(0, scrollY / (max || 1)))).toFixed(3)); };
     setFill(); addEventListener("scroll", setFill, { passive: true }); addEventListener("resize", setFill);
   }
+
+  // ---------- رحلة «من الحبّة للكوب»: حبّة تمشي معك وتتحول مع كل قسم ----------
+  (() => {
+    const STAGES = [[".hero", "bean", "حبّة البن"], ["#try", "bean", "حبّة البن"], ["#features", "ground", "الطحن"], ["#tech", "drop", "التقطير"],
+                    ["#identity", "cup", "في الكوب"], ["#code", "steam", "جاهزة"], [".credit", "steam", "بالعافية"]].filter(([s]) => $(s));
+    const IC = {
+      bean: '<g transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.6" ry="9.6" fill="#F0A53C"/><path d="M14.7 4.4c-3.5 2.7-.9 5.8-2.7 7.8s-3.1 2.5-2.7 7.4" fill="none" stroke="#1B120D" stroke-width="1.6" stroke-linecap="round"/></g>',
+      ground: '<g fill="#F0A53C"><circle cx="12" cy="16.5" r="2.4"/><circle cx="7.6" cy="17.6" r="1.9"/><circle cx="16.4" cy="17.5" r="2"/><circle cx="9.8" cy="13.4" r="1.7"/><circle cx="14.4" cy="13.3" r="1.6"/><circle cx="12" cy="10.4" r="1.3"/><circle cx="5" cy="19.6" r="1.1"/><circle cx="19.2" cy="19.8" r="1.2"/><circle cx="17.4" cy="8.6" r=".9" opacity=".7"/><circle cx="6.8" cy="9.4" r=".8" opacity=".7"/></g>',
+      drop: '<path d="M12 2.8c3.6 4.8 6.2 8.3 6.2 11.4a6.2 6.2 0 0 1-12.4 0c0-3.1 2.6-6.6 6.2-11.4z" fill="#F0A53C"/><path d="M9.3 14.6a2.8 2.8 0 0 0 2.6 2.7" fill="none" stroke="#F6EEE2" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>',
+      cup: '<path d="M5 9h12v6.2A4.8 4.8 0 0 1 12.2 20h-2.4A4.8 4.8 0 0 1 5 15.2z" fill="#F6EEE2"/><path d="M6 12.6h10v2.6A3.8 3.8 0 0 1 12.2 19h-2.4A3.8 3.8 0 0 1 6 15.2z" fill="#F0A53C"/><path d="M17 10.6h1.3a2.6 2.6 0 0 1 0 5.2H17" fill="none" stroke="#F6EEE2" stroke-width="1.6"/>',
+      steam: '<path d="M5 11h12v4.6A4.4 4.4 0 0 1 12.6 20h-3.2A4.4 4.4 0 0 1 5 15.6z" fill="#F0A53C"/><path d="M17 12.4h1.3a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="#F0A53C" stroke-width="1.6"/><path class="st" d="M9 8.6c-1.2-1.4 1.2-2.4 0-4M13 8.6c-1.2-1.4 1.2-2.4 0-4" fill="none" stroke="#F6EEE2" stroke-width="1.5" stroke-linecap="round"/>'
+    };
+    const kinds = [...new Set(STAGES.map((s) => s[1]))];
+    const el = document.createElement("div"); el.className = "journey"; el.setAttribute("aria-hidden", "true");
+    let rail = "M12,0"; for (let y = 0; y < 1000; y += 50) rail += ` C${y % 100 ? 6 : 18},${y + 16} ${y % 100 ? 6 : 18},${y + 34} 12,${y + 50}`;
+    el.innerHTML = `<svg class="j-rail" viewBox="0 0 24 1000" preserveAspectRatio="none"><path class="j-track" d="${rail}" pathLength="1" vector-effect="non-scaling-stroke"/><path class="j-fill" d="${rail}" pathLength="1" vector-effect="non-scaling-stroke"/></svg>
+      <button class="j-dot" type="button" tabindex="-1"><svg class="j-ic" viewBox="0 0 24 24">${kinds.map((k) => `<g data-k="${k}">${IC[k]}</g>`).join("")}</svg><span class="j-label"></span></button>`;
+    document.body.appendChild(el);
+    const dot = el.querySelector(".j-dot"), label = el.querySelector(".j-label"), groups = Object.fromEntries(kinds.map((k) => [k, el.querySelector(`[data-k="${k}"]`)]));
+    gsap.set(Object.values(groups), { autoAlpha: 0, scale: .3, transformOrigin: "50% 50%" });
+    let cur = -1, hideT = 0, shown = null;
+    const show = (i) => {
+      const [, k, name] = STAGES[i];
+      if (k !== shown) {
+        if (shown) gsap.to(groups[shown], { autoAlpha: 0, scale: .3, rotation: -50, duration: REDUCE ? 0 : .35, ease: "power2.in" });
+        gsap.fromTo(groups[k], { autoAlpha: 0, scale: .3, rotation: 50 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: REDUCE ? 0 : .7, ease: "back.out(2)", delay: shown && !REDUCE ? .2 : 0 });
+        shown = k;
+      }
+      label.textContent = name; el.classList.add("talk"); clearTimeout(hideT);
+      hideT = setTimeout(() => el.classList.remove("talk"), 1800);
+    };
+    const update = () => {
+      const max = document.documentElement.scrollHeight - innerHeight, p = Math.min(1, Math.max(0, scrollY / (max || 1)));
+      el.style.setProperty("--p", p.toFixed(4));
+      if (shown === "bean" && !REDUCE) gsap.set(groups.bean, { rotation: p * 900 });      // الحبّة تدور وأنت تنزل
+      let i = 0; STAGES.forEach(([s], k) => { if ($(s).getBoundingClientRect().top < innerHeight * .55) i = k; });
+      if (i !== cur) { const first = cur === -1; cur = i; show(i); if (first) { clearTimeout(hideT); el.classList.remove("talk"); } }
+    };
+    addEventListener("scroll", update, { passive: true }); addEventListener("resize", update); update();
+    // ضغطة على الحبّة: تروح للقسم اللي بعده
+    dot.addEventListener("click", () => { const n = STAGES[Math.min(STAGES.length - 1, cur + 1)]; const t = $(n[0]); if (t) t.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth" }); });
+  })();
 
   const mm = gsap.matchMedia();
   mm.add({ motion: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
@@ -192,7 +262,7 @@
     else pour.from(".cup, .saucer", { autoAlpha: 0, y: 24, duration: .7 })
       .from(".cup .layer", { scaleY: 0, duration: .7, stagger: { each: .2, from: "end" }, ease: "power3.out" }, "-=.3")
       .from(".drop", { autoAlpha: 0, scale: 0, rotation: -120, duration: .7, ease: "back.out(2)", clearProps: "transform" }, "-=.2")
-      .from(".swatch-panel", { autoAlpha: 0, x: -30, duration: .8 }, .2);
+      .from(".swatch-panel", { autoAlpha: 0, y: 30, duration: .8 }, .2);
     replay(".ident", pour, "top 85%", "bottom 15%");
     const type = TL().from(".type-card", { autoAlpha: 0, y: Y(30), duration: .8 });
     if (!reduce) type.from(".abc span", { autoAlpha: 0, y: 14, duration: .5, ease: "back.out(2)", stagger: { each: .025 } }, .3);
