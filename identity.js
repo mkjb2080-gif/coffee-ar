@@ -54,7 +54,7 @@
     $(".sp-copy small").textContent = "✓ انتسخ الكود";
     if (!reduce && panel.animate) $(".sp-copy").animate([{ transform:"scale(.94)" }, { transform:"scale(1)" }], { duration:350, easing:"cubic-bezier(.34,1.56,.64,1)" });
   });
-  select(1);   // نبدأ بالكهرماني، لون التجربة الأساسي
+  select(0);   // نبدأ بالكريمي، أول طبقة فوق في الكوب، وبعده الكهرماني
 
   // لو الزائر ما لمس شي، الألوان تتبدّل لحالها وهو يشوف القسم
   if (!STATIC && !reduce && "IntersectionObserver" in window) {
