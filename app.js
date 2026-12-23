@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { MindARThree } from "./lib/mindar/mindar-image-three.prod.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { makeV60, makeScale, makeBrush, makeBean, makeTable } from "./models.js";
+import { makeV60, makeScale, makeBrush, makeBean, makeTable } from "./models.js?v=202612232006";
 import { Particles, makePedestal } from "./effects.js";
 import SFX from "./sound.js";
 
