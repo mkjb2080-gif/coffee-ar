@@ -21,7 +21,8 @@
 <meta property="og:image:alt" content="اكتشف قهوتك: تجربة واقع معزز لأدوات قهوة V60، تصميم محمد خالد بوقري">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="محمد خالد بوقري">
-<link rel="stylesheet" href="fonts/fonts.css?v=202612231455">
+<script type="importmap">{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }</script>
+<link rel="stylesheet" href="fonts/fonts.css?v=202612231514">
 <style>
   :root { --dark:#1B120D; --dark-2:#241812; --dark-3:#2E2018; --amber:#F0A53C; --amber-d:#D98E26; --cream:#F6EEE2; --cream-2:#EADCC6; --ink:#2A1B12; --brown:#8A5A33; --green:#3F8F5A; --line:rgba(246,238,226,.12); }
   * { box-sizing:border-box; }
@@ -57,7 +58,16 @@
   .hero h1 { margin:10px 0 12px; font-size:clamp(44px, 8vw, 84px); line-height:1.1; font-weight:700; }
   .hero p { margin:0 0 30px; font-size:clamp(17px, 2.2vw, 21px); font-weight:300; max-width:34ch; }
   .hero .actions { display:flex; gap:12px; flex-wrap:wrap; }
-  .hero .wrap { padding:110px 0 90px; }
+  .hero .wrap { display:grid; grid-template-columns:1fr minmax(320px, 470px); align-items:center; gap:24px; padding:70px 0 60px; }
+  .hero-3d-wrap { display:flex; flex-direction:column; align-items:center; }
+  .hero-3d { width:100%; height:520px; cursor:grab; opacity:0; transform:translateY(16px); transition:opacity 1s ease, transform 1.2s cubic-bezier(.16,1,.3,1); touch-action:pan-y; }
+  .hero-3d.ready { opacity:1; transform:none; }
+  .hero-3d.grabbing { cursor:grabbing; }
+  .hero-3d canvas { display:block; width:100% !important; height:100% !important; }
+  .hero-3d-hint { margin:4px 0 0 !important; font-size:13.5px !important; font-weight:400 !important; opacity:.7; max-width:none !important; }
+  .hero-3d-hint .touch { display:none; }
+  @media (hover: none) { .hero-3d-hint .fine { display:none; } .hero-3d-hint .touch { display:inline; } .hero-3d { cursor:default; } }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns:1fr; padding:56px 0 40px; } .hero-3d { height:360px; } }
 
   section { padding:84px 0; }
   .sec-h { margin:0 0 8px; font-size:clamp(30px, 4.5vw, 42px); line-height:1.25; font-weight:700; }
@@ -312,6 +322,10 @@
       <a class="btn btn-ghost" href="#code">شوف الأكواد</a>
     </div>
       </div>
+    <div class="hero-3d-wrap">
+      <div class="hero-3d" role="img" aria-label="مجسم ثلاثي الأبعاد لأداة V60 مع السيرفر والإبريق"></div>
+      <p class="hero-3d-hint"><span class="fine">اسحب لتلفّه، واضغط عليه لتفكّ قطعه</span><span class="touch">حرّك جوالك، والمس المجسم لتفكّ قطعه</span></p>
+    </div>
   </div>
 </div>
 
@@ -619,7 +633,8 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231455"></script>
-<script src="motion.js?v=202612231455"></script>
+<script src="identity.js?v=202612231514"></script>
+<script type="module" src="hero3d.js?v=202612231514"></script>
+<script src="motion.js?v=202612231514"></script>
 </body>
 </html>
