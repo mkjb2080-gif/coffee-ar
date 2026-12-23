@@ -26,6 +26,9 @@ const G = window.GUIDE;
 // ================= الشاشات =================
 // بدون سؤال الخبرة: الكل يبدأ بخطوات التحضير، ويقدر يسكّرها متى ما بغى
 $("b-begin").onclick = () => { SFX.unlock(); state.level = "new"; state.guideDone = false; $("s-start").hidden = true; $("s-how").hidden = false; };
+const moreOpen = (on) => { $("how-more").hidden = !on; $("b-more").setAttribute("aria-expanded", on); };
+$("b-more").onclick = () => moreOpen($("how-more").hidden);
+if (isWide() && finePointer) moreOpen(true);                       // لابتوب: خيار «بدون كاميرا» ظاهر من البداية
 $("b-back").onclick  = () => { $("s-how").hidden = true; $("s-start").hidden = false; };
 // صوت ضغطة خفيف لكل الأزرار
 document.addEventListener("click", (e) => { if (e.target.closest?.("button")) SFX.tap(); }, true);
@@ -51,7 +54,7 @@ const barEls = P.map((p, i) => {
 });
 // زر «الخطوات» آخر الشريط: يفتح خطوات تحضير الـ V60
 const stepsBtn = document.createElement("button"); stepsBtn.className = "steps";
-stepsBtn.onclick = () => { if (state.guide !== null) closeGuide(); else { closeSheet(); openGuide(0); } };
+stepsBtn.onclick = () => { if (state.guide !== null) closeGuide(); else openGuide(0); };
 $("bar").appendChild(stepsBtn);
 function renderBar() {
   stepsBtn.classList.toggle("visited", state.guideDone);
@@ -65,25 +68,42 @@ function renderBar() {
 }
 
 // ================= البطاقة =================
+// يبدّل كلام البطاقة وهي مفتوحة: الكلام الجديد يدخل بنعومة، وطول البطاقة يتغيّر بهدوء بدل ما ينط
+const calmMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function swapSheet(fill) {
+  const sh = $("sheet"), was = sh.classList.contains("open") && !sh.classList.contains("peek") ? sh.offsetHeight : 0;
+  sh.getAnimations().forEach(a => a.id === "h" && a.cancel());
+  document.body.classList.toggle("guiding", state.guide !== null);
+  fill();
+  sh.classList.add("open"); setPeek(false);
+  if (!was || calmMotion) return;
+  const now = sh.offsetHeight;
+  if (!isWide() && now !== was) sh.animate([{ height:was + "px" }, { height:now + "px" }], { duration:320, easing:"cubic-bezier(.2,.8,.2,1)", id:"h" });
+  [sh.querySelector(".sh-head > div"), $("sh-body")].forEach((el, i) =>
+    el.animate([{ opacity:0, transform:"translateY(10px)" }, { opacity:1, transform:"none" }], { duration:320, delay:i * 50, fill:"backwards", easing:"cubic-bezier(.2,.8,.2,1)" }));
+}
+const leavePoint = () => { if (state.guide === null && state.active !== null) state.visited.add(state.active); };
 function openPoint(i) {
-  if (state.phase !== "world") return;
+  if (state.phase !== "world" || (state.active === i && state.guide === null)) return;
+  leavePoint();
   if (state.guide !== null) { stopTimer(); state.guide = null; }
-  state.active = i;
+  state.active = i; swapSheet(() => fillPoint(i));
+  $("done").hidden = true; hideTips();
+  document.body.classList.add("sheet-open"); focus(i);
+  renderBar(); SFX.open();
+}
+function fillPoint(i) {
   const p = P[i];
   $("sh-eyebrow").textContent = p.eyebrow; $("sh-title").textContent = p.title; $("sh-sub").textContent = p.sub;
   $("sh-tabs").innerHTML = ""; $("sh-tabs").hidden = true; $("sh-prev").hidden = true;
   // معلومات عامة بنقاط قصيرة (بدل التبويبات)
   $("sh-body").innerHTML = `<div class="info-h">معلومات عامة</div><ul class="info">${p.info.map(x => `<li><i></i><span>${x}</span></li>`).join("")}</ul>`;
   const lastLeft = P.every((_, k) => k === i || state.visited.has(k));
-  $("sh-next").textContent = lastLeft ? "إنهاء الجولة" : "النقطة اللي بعدها";
-  $("sheet").classList.add("open"); $("sheet").classList.remove("peek"); $("sh-handle").setAttribute("aria-expanded", true);
-  $("done").hidden = true; $("placed").hidden = true;
-  document.body.classList.add("sheet-open"); focus(i);
-  renderBar(); SFX.open();
+  $("sh-next").textContent = lastLeft ? "إنهاء الجولة" : "الأداة اللي بعدها";
 }
 function closeSheet() {
   if ($("sheet").classList.contains("open")) SFX.close();
-  if (state.active !== null) state.visited.add(state.active);
+  leavePoint();
   state.active = null; $("sheet").classList.remove("open", "peek"); renderBar();
   document.body.classList.remove("sheet-open"); focus(null);
 }
@@ -91,11 +111,10 @@ $("sh-close").onclick = () => closeAny();
 function closeAny() { if (state.guide !== null) closeGuide(); else closeSheet(); }
 $("sh-next").onclick = () => {
   if (state.guide !== null) { nextGuide(1); return; }
-  const cur = state.active; closeSheet();
-  const next = P.findIndex((_, k) => k > cur && !state.visited.has(k));
-  const any = next >= 0 ? next : P.findIndex((_, k) => !state.visited.has(k));
-  if (any >= 0) setTimeout(() => openPoint(any), 260);
-  else celebrate("خلصت الجولة! تعرّفت على كل الأدوات ٣/٣");
+  const cur = state.active, left = (k) => k !== cur && !state.visited.has(k);
+  const next = P.findIndex((_, k) => k > cur && left(k)), any = next >= 0 ? next : P.findIndex((_, k) => left(k));
+  if (any >= 0) { openPoint(any); return; }                        // ننتقل على طول والبطاقة مفتوحة
+  closeSheet(); celebrate("خلصت الجولة! تعرّفت على كل الأدوات ٣/٣");
 };
 $("sh-prev").onclick = () => nextGuide(-1);
 function celebrate(msg) {
@@ -109,9 +128,16 @@ let timerId = null;
 function stopTimer() { clearInterval(timerId); timerId = null; }
 function openGuide(k) {
   if (state.phase !== "world") return;
-  stopTimer();
+  stopTimer(); leavePoint();
   const st = G[k], changed = state.active !== st.focus;
   state.guide = k; state.active = st.focus;
+  swapSheet(() => fillGuide(k, st));
+  $("done").hidden = true; hideTips();
+  document.body.classList.add("sheet-open");
+  if (changed) focus(st.focus); else { IX.explodeTo = 0; setExplodeBtn(); }
+  renderBar(); SFX.open();
+}
+function fillGuide(k, st) {
   $("sh-eyebrow").textContent = "حضّر أول V60 لك";
   $("sh-title").textContent = st.title;
   $("sh-sub").textContent = `الخطوة ${AR_DIGITS(k + 1)} من ${AR_DIGITS(G.length)}`;
@@ -121,13 +147,9 @@ function openGuide(k) {
     (st.timer ? `<div class="g-timer"><button id="g-start">ابدأ العدّاد</button><b id="g-left">${AR_DIGITS(st.timer)}</b></div>` : "");
   $("sh-next").textContent = k === G.length - 1 ? "بالعافية! استكشف الأدوات" : "الخطوة الجاية";
   $("sh-prev").hidden = k === 0;
-  $("sheet").classList.add("open"); $("sheet").classList.remove("peek"); $("sh-handle").setAttribute("aria-expanded", true);
-  $("done").hidden = true; $("placed").hidden = true;
-  document.body.classList.add("sheet-open");
-  if (changed) focus(st.focus); else { IX.explodeTo = 0; setExplodeBtn(); }
-  renderBar(); SFX.open();
   if (st.timer) $("g-start").onclick = () => {
     let left = st.timer; $("g-start").disabled = true;
+    W3.slots[st.focus].model.userData.setScene?.(st.scene, true);   // الصبّة تبدأ مع العدّاد
     timerId = setInterval(() => {
       left--; $("g-left").textContent = AR_DIGITS(Math.max(0, left)); SFX.tick();
       if (left <= 0) { stopTimer(); SFX.beep(); buzz(30); $("g-start").textContent = "✓ خلص الوقت، كمّل"; }
@@ -172,7 +194,36 @@ document.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
   setTimeout(() => { if (ENV.renderer?.getContext?.().isContextLost?.()) location.reload(); }, 2500);
 }, true);
-$("sh-handle").onclick = () => setPeek(!$("sheet").classList.contains("peek"));
+// سحب البطاقة بالإصبع (جوال): لتحت تصغر ثم تتسكر، ولفوق تكبر. والضغط على الخط يبقى يشتغل
+const DRAG = { id:null, y0:0, base:0, y:0, on:false, lastY:0, lastT:0, v:0, ended:-1e9 };
+const PEEK_H = () => $("sheet").offsetHeight - 128 - (parseFloat(getComputedStyle($("sheet")).paddingBottom) - 20);
+const dragStart = (e) => {
+  if (isWide() || DRAG.id !== null || e.button > 0 || e.target.closest("#sh-close")) return;
+  Object.assign(DRAG, { id:e.pointerId, y0:e.clientY, base:$("sheet").classList.contains("peek") ? PEEK_H() : 0, on:false, lastY:e.clientY, lastT:e.timeStamp, v:0 });
+};
+[$("sh-handle"), document.querySelector(".sh-head")].forEach(el => el.addEventListener("pointerdown", dragStart));
+$("sheet").addEventListener("pointermove", (e) => {
+  if (e.pointerId !== DRAG.id) return;
+  const d = e.clientY - DRAG.y0, sh = $("sheet");
+  if (!DRAG.on) { if (Math.abs(d) < 6) return; DRAG.on = true; sh.setPointerCapture(e.pointerId); sh.style.transition = "none"; }
+  DRAG.v = (e.clientY - DRAG.lastY) / Math.max(1, e.timeStamp - DRAG.lastT); DRAG.lastY = e.clientY; DRAG.lastT = e.timeStamp;
+  DRAG.y = DRAG.base + d; if (DRAG.y < 0) DRAG.y *= .2;              // مقاومة خفيفة لو سحبها فوق حدّها
+  sh.style.transform = `translateY(${DRAG.y}px)`;
+});
+const dragEnd = (e) => {
+  if (e.pointerId !== DRAG.id) return;
+  DRAG.id = null; if (!DRAG.on) return;
+  const sh = $("sheet"), peekY = PEEK_H(), wasPeek = DRAG.base > 0, y = DRAG.y;
+  const v = e.timeStamp - DRAG.lastT > 80 ? 0 : DRAG.v;                // وقف قبل ما يرفع إصبعه: ما نحسبها رمية
+  DRAG.on = false; DRAG.ended = performance.now();
+  sh.style.transition = ""; void sh.offsetHeight; sh.style.transform = "";
+  if (e.type === "pointercancel") return;
+  if (wasPeek ? (y > peekY + 45 || v > .5) : y > peekY + 60) closeAny();
+  else if (wasPeek) setPeek(!(y < peekY - 45 || v < -.4));
+  else setPeek(y > peekY * .4 || v > .5);
+};
+$("sheet").addEventListener("pointerup", dragEnd); $("sheet").addEventListener("pointercancel", dragEnd);
+$("sh-handle").onclick = () => { if (performance.now() - DRAG.ended > 300) setPeek(!$("sheet").classList.contains("peek")); };
 function setPeek(peek) {
   $("sheet").classList.toggle("peek", peek);
   $("sh-handle").setAttribute("aria-expanded", !peek); $("sh-handle").setAttribute("aria-label", peek ? "تكبير البطاقة" : "تصغير البطاقة");
@@ -185,18 +236,35 @@ $("b-eye").onclick = () => {
   $("b-eye").setAttribute("aria-pressed", state.overlayOff);
   showIcon("ic-eye", !state.overlayOff); showIcon("ic-eye-off", state.overlayOff);
   $("real").hidden = !state.overlayOff;
-  if (state.overlayOff) { closeAny(); SFX.pour(false); $("scan").hidden = true; $("placed").hidden = true; } else updateUI();
+  if (state.overlayOff) { closeAny(); SFX.pour(false); $("scan").hidden = true; hideTips(); } else updateUI();
 };
 $("b-restart").onclick = () => {
   stopTimer(); SFX.pour(false); state.guide = null; state.level = null; state.guideDone = false;
   state.visited.clear(); state.active = null; $("sheet").classList.remove("open", "peek");
   document.body.classList.remove("sheet-open"); focus(null);
   if (state.overlayOff) $("b-eye").click();
-  $("done").hidden = true; $("placed").hidden = true; renderBar();
+  $("done").hidden = true; hideTips(); renderBar();
   setPhase("idle");
   $("s-start").hidden = false;
 };
 $("b-recenter").onclick = () => { recenter(); buzz(10); };
+// ================= تلميحات وقت الحاجة =================
+// بعد ما تطلع الطاولة: «اضغط على أي أداة» وتبقى لين يضغط. ولو طلعت الطاولة من الشاشة: نذكّره بزر «رجّع الطاولة»
+let lostT = 0;
+function hideTips() { $("tapme").hidden = true; $("lost").hidden = true; $("b-recenter").classList.remove("call"); lostT = 0; }
+function checkLost(away, now) {
+  if (!away) { if (!$("lost").hidden) { $("lost").hidden = true; $("b-recenter").classList.remove("call"); } lostT = 0; return; }
+  if (!lostT) lostT = now;
+  if (now - lostT > 1500 && $("lost").hidden) { $("tapme").hidden = true; $("lost").hidden = false; $("b-recenter").classList.add("call"); }
+}
+// المسح طوّل؟ نعطيه نصيحة وطريق ثاني
+let helpId = 0;
+function armScanHelp(on) {
+  clearTimeout(helpId); $("scan").classList.remove("help");
+  if (on) helpId = setTimeout(() => { if (state.phase === "scan") $("scan").classList.add("help"); }, 8000);
+}
+$("b-skip").onclick = () => { if (state.phase === "scan") launchFromCard(false); };
+
 function updateUI() {
   const world = state.phase === "world";
   document.body.classList.toggle("world", world);
@@ -314,7 +382,7 @@ function launchFromCard(fromCard = true) {
 }
 
 function setPhase(ph) {
-  state.phase = ph;
+  state.phase = ph; armScanHelp(ph === "scan");
   if (ph === "scan" && ENV.mode === "camera") {
     W3.world.visible = false; W3.from = null;
     anchor.visible = false;                                         // عشان التعرّف الجاي يطلق الطاولة من جديد
@@ -324,10 +392,8 @@ function setPhase(ph) {
   if (ph === "idle" && W3.world) W3.world.visible = false;
   if (ph === "world") {
     W3.landT = performance.now();
-    // المبتدئ: تبدأ خطوات التحضير لحالها بعد ما تهبط الطاولة
-    if (false)
-      setTimeout(() => { if (state.phase === "world" && state.active === null && state.guide === null && !state.overlayOff) openGuide(0); }, 1500);
-    if (!state.overlayOff && ENV.mode === "camera") { $("placed").hidden = false; setTimeout(() => $("placed").hidden = true, 3500); }
+    $("tapme-far").hidden = ENV.mode !== "camera";
+    if (!state.overlayOff && !state.visited.size) $("tapme").hidden = false;
   }
   updateUI();
 }
@@ -339,13 +405,17 @@ function focus(i) {
   if (i === null || i === undefined) { $("hint3d").classList.remove("show"); W3.pedestal.visible = false; return; }
   IX.yaw = -1.6; IX.pitch = 0; IX.zoom = 1; IX.vyaw = IX.vpitch = 0; IX.resetting = true;
   const sl = W3.slots[i];
+  // تبديل من أداة لأداة: الجديدة تدخل من الجنب بعد ما تبدأ القديمة تصغر
+  const swap = W3.slots.some((o, k) => k !== i && o.s > 1.05);
+  W3.enterAt = swap ? performance.now() + 130 : 0;
+  if (swap) { sl.s = 0; sl.holder.position.set(.45 - SLOT_POS[i][0], .04, .18 - SLOT_POS[i][1]); }
   sl.spin.add(W3.pedestal); W3.pedestal.visible = true; W3.pedestal.scale.setScalar(.01);
   burst(new THREE.Vector3(0, .25, .12), 26); SFX.sparkle();
   W3.labels = (sl.model.userData.parts || []).map(p => {
     const el = document.createElement("div"); el.className = "plabel"; el.innerHTML = `<i></i>${p.label}`;
     $("partlabels").appendChild(el); return { el, obj:p.obj, at:new THREE.Vector3(...p.at) };
   });
-  if (!IX.hinted) { $("hint3d").classList.add("show"); clearTimeout(IX.hintT); IX.hintT = setTimeout(hideHint, 5000); }
+  if (!IX.hinted && state.guide === null) { IX.hinted = true; $("hint3d").classList.add("show"); clearTimeout(IX.hintT); IX.hintT = setTimeout(hideHint, 5000); }
 }
 function hideHint() { $("hint3d").classList.remove("show"); }
 function burst(at, n = 26) {
@@ -442,7 +512,7 @@ function tick(t, dt, now) {
   if (state.phase === "fly" || state.phase === "world") {
     const k = clamp((now - W3.flyT) / 1100, 0, 1), e = easeInOut(k);
     const wide = isWide();
-    const lift = (state.active !== null && !wide ? ($("sheet").classList.contains("peek") ? .02 : .17) : 0) * b.h;
+    const lift = (state.active !== null && !wide ? ($("sheet").classList.contains("peek") ? .02 : state.guide !== null ? .19 : .17) : 0) * b.h;
     W3.lift += (lift - W3.lift) * Math.min(1, dt * 4);
     // الشاشة العريضة: البطاقة على اليمين، فالمشهد ينزاح لنص المساحة الباقية
     const shift = state.active !== null && wide ? -($("sheet").offsetWidth / 2) / innerWidth * b.w : 0;
@@ -480,8 +550,11 @@ function tick(t, dt, now) {
   const bt = now - IX.bounceT, bounce = 1 + .1 * Math.exp(-bt / 160) * Math.sin(bt / 38);
   W3.slots.forEach((sl, i) => {
     const focused = state.active === i, other = state.active !== null && !focused;
-    const targetS = focused ? FOCUS_S[i] * (peek ? 1.38 : 1) * (isWide() ? 1.3 : 1) * (1 - .3 * IX.explode) * IX.zoom * bounce : other ? 0 : 1;
-    sl.s += (targetS - sl.s) * Math.min(1, dt * 7);
+    const targetS = focused ? FOCUS_S[i] * (peek ? 1.38 : 1) * (i === 1 && state.guide !== null && !isWide() ? .86 : 1) * (isWide() ? 1.3 : 1) * (1 - .3 * IX.explode) * IX.zoom * bounce : other ? 0 : 1;
+    if (!(focused && now < W3.enterAt)) sl.s += (targetS - sl.s) * Math.min(1, dt * (other ? 10 : 7));
+    // مشهد خطوة التحضير؛ والأداة اللي قبلها تبقى على مشهدها لين تختفي
+    if (focused) sl.model.userData.setScene?.(state.guide !== null ? G[state.guide].scene || null : null);
+    else if (!other || sl.s < .05) sl.model.userData.setScene?.(null);
     sl.holder.scale.setScalar(Math.max(.0001, sl.s));
     sl.holder.visible = sl.s > .01;
     const tx = focused ? -SLOT_POS[i][0] : 0, tz = focused ? .18 - SLOT_POS[i][1] : 0, ty = focused ? .04 : 0;
@@ -497,7 +570,8 @@ function tick(t, dt, now) {
     W3.pedestal.scale.setScalar(.42 * k); W3.pedestal.position.y = -.002; W3.pedestal.userData.tick(t, k); }
   W3.sparks.update(dt);
   // صوت الصب، وصوت الكنس مع كل حركة فرشاة
-  SFX.pour(state.phase === "world" && state.active === 0 && !state.overlayOff && !!W3.slots[0].model.userData.pouring && W3.slots[0].s > .5);
+  const act = W3.slots[state.active];
+  SFX.pour(state.phase === "world" && !state.overlayOff && !!act?.model.userData.pouring && act.s > .5);
   const sw = W3.slots[2].model.userData.sweep || 0;
   if (state.active === 2 && !state.overlayOff && Math.sign(sw) !== Math.sign(W3.lastSweep || 0)) SFX.swish();
   W3.lastSweep = sw;
@@ -519,6 +593,8 @@ function placeOverlay(camera, r) {
     el.hidden = !s.inFront;
     el.style.transform = `translate(${s.x}px, ${s.y}px)`;
   });
+  const free = world && state.active === null;
+  checkLost(free && hsEls.every(el => el.hidden) && W3.slots.every(sl => sl.s > .6), performance.now());
   const showL = IX.explode > .55 && state.active !== null && world;
   W3.labels.forEach(l => { l.el.style.opacity = showL ? clamp((IX.explode - .55) / .35, 0, 1) : 0; if (!showL) l.y = undefined; });
   if (showL) placeLabels(camera, r);
@@ -582,7 +658,8 @@ async function startCamera() {
     try { renderer.setAnimationLoop(null); renderer.domElement.remove(); mindar.cssRenderer?.domElement.remove(); mindar.video?.remove(); renderer.dispose(); } catch {}
     mindar = null; anchor = null;
     $("b-camera").disabled = false; $("b-camera").textContent = "فتح الكاميرا";
-    $("cam-err").textContent = "الكاميرا ما اشتغلت. اسمح للمتصفح يستخدم الكاميرا وتأكد إن الرابط يبدأ بـ https، أو شغّلها بدون كاميرا من الرابط تحت.";
+    $("cam-err").textContent = "الكاميرا ما اشتغلت. اسمح للمتصفح يستخدمها وجرّب مرة ثانية، أو شغّلها بدون كاميرا.";
+    moreOpen(true);
     return false;
   }
   Object.assign(ENV, { mode:"camera", renderer, scene, camera });
@@ -644,14 +721,14 @@ fileIn.onchange = async () => {
   if (!state.started && !(await startCamera())) startNoCam(false);          // ما فيه كاميرا؟ نكمل بدونها
   $("s-how").hidden = true; $("s-start").hidden = true;
   if (ENV.mode === "camera" && state.phase !== "scan") setPhase("scan");
-  $("bad").hidden = true; $("checking").hidden = false;
+  $("bad").hidden = true; $("checking").hidden = false; armScanHelp(false);
   if (ENV.mode === "camera") { mindar.controller.stopProcessVideo(); await new Promise(r => setTimeout(r, 200)); }   // نخلي آخر دورة تتبع تخلص قبل الفحص
   let ok = false;
   try { const img = await loadImage(f); ok = isOurQR(img) || await matchesCard(img); } catch (e) { console.error(e); }
   $("checking").hidden = true;
   if (ok) { if (state.active !== null) closeSheet(); launchFromCard(false); return; }
   $("bad").hidden = false; setTimeout(() => $("bad").hidden = true, 4500); buzz(40); SFX.wrong();
-  if (ENV.mode === "camera" && state.phase === "scan") { anchor.visible = false; mindar.controller.processVideo(mindar.video); }
+  if (ENV.mode === "camera" && state.phase === "scan") { anchor.visible = false; mindar.controller.processVideo(mindar.video); armScanHelp(true); }
   if (ENV.mode === "nocam" && state.phase === "idle") setTimeout(() => { $("s-how").hidden = false; }, 1800);
 };
 function loadImage(file) {

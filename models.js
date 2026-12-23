@@ -2,6 +2,7 @@
 // كل مجسم ارتفاعه تقريباً وحدة، وقاعدته عند y = 0
 // userData لكل مجسم:
 //   tick(t, dt, explode)  تحريك كل إطار
+//   setScene(name)  مشهد خطوة التحضير (الأسماء في data.js)، وبدون اسم يرجع للحركة العادية
 //   parts  [{ obj, offset:[x,y,z], label, at:[x,y,z] }]  القطع اللي تنفك، ومكان اسم كل قطعة
 //   tiltX  ميلان ثابت
 import * as THREE from "three";
@@ -60,6 +61,8 @@ function makeServer() {
   const level = lathe([[0,0],[.19,0],[.255,.05],[.275,.16],[.26,.28],[0,.28]], MAT.coffee);
   level.position.y = .014; level.scale.set(.96, .05, .96); g.add(level);
   g.userData.level = level;
+  // القهوة القليلة تكون أضيق، لأن قاع السيرفر أضيق من وسطه
+  g.userData.setLevel = (y) => { const k = .96 * Math.min(1, .7 + 1.3 * y); level.scale.set(k, y, k); };
   g.userData.surfaceY = () => .014 + level.scale.y * .28;
   return g;
 }
@@ -78,13 +81,10 @@ function makeKettle() {
   return k;
 }
 
-// ---------- V60 كامل: إبريق يصب، فلتر، قمع، سيرفر ----------
-export function makeV60() {
-  const g = new THREE.Group();
-  const server = makeServer(); g.add(server);
-
+// ---------- القمع والفلتر والبن (في الـ V60، وفوق الميزان وقت خطوات التحضير) ----------
+function makeDripper() {
   // القمع المدخّن + الأضلاع + القاعدة + المقبض
-  const cone = new THREE.Group(); g.add(cone);
+  const cone = new THREE.Group();
   cone.add(lathe([[.05,.5],[.4,.88],[.42,.9],[.43,.93],[.4,.93],[.37,.9],[.035,.52],[.05,.5]], MAT.smoke));
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * Math.PI * 2, pts = [];
@@ -96,7 +96,7 @@ export function makeV60() {
   cone.add(tube([[.41,.86,0],[.56,.84,0],[.58,.68,0],[.46,.62,0],[.31,.68,0]], .03, MAT.smoke));
 
   // الفلتر الورقي (مكسّر) + طبقة البن
-  const filter = new THREE.Group(); g.add(filter);
+  const filter = new THREE.Group();
   const paperGeo = new THREE.LatheGeometry([[.05,.53],[.35,.86],[.355,.92],[.345,.92],[.04,.535]].map(([x, y]) => V2(x, y)), 120);
   const pos = paperGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {                                  // ثنيات الورق
@@ -107,6 +107,20 @@ export function makeV60() {
   paperGeo.computeVertexNormals();
   filter.add(new THREE.Mesh(paperGeo, MAT.paper));
   const bed = lathe([[0,.6],[.12,.6],[.2,.69],[0,.705]], MAT.crema); filter.add(bed);
+  // k: كمية البن (٠ فاضي، ١ كامل، أكثر من ١ منتفخ)
+  const setBed = (k) => { bed.visible = k > .02; bed.scale.y = Math.max(.02, k); bed.position.y = .6 * (1 - bed.scale.y); };
+  return { cone, filter, setBed };
+}
+
+// مشاهد خطوات التحضير: كل مجسم عنده setScene(اسم المشهد)، وبدون مشهد يرجع لحركته العادية
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const dropIn = (u, h) => h * (1 - easeInOut(clamp01(u)));                 // قطعة تنزل لمكانها من فوق
+
+// ---------- V60 كامل: إبريق يصب، فلتر، قمع، سيرفر ----------
+export function makeV60() {
+  const g = new THREE.Group();
+  const server = makeServer(); g.add(server);
+  const { cone, filter, setBed } = makeDripper(); g.add(cone, filter);
 
   // الإبريق
   const kettle = makeKettle(); const tip = kettle.userData.tipLocal;
@@ -130,20 +144,31 @@ export function makeV60() {
     { obj:cone,   offset:[0,.3,0],    label:"القمع ٦٠°",     at:[-.42,.78,0] },
     { obj:server, offset:[0,-.04,0],  label:"السيرفر",       at:[-.29,.2,0] },
   ];
-  let lastPhase = 0, steamAcc = 0;
+  let lastPhase = 0, steamAcc = 0, scene = null, st = 0;
+  // المشهد يحدد: يصب؟ ينقّط؟ مستوى السيرفر، كمية البن، ماء أو قهوة
+  const SCENES = {
+    rinse: (u) => { const c = u % 9; return { pour:c < 5, drip:c > .6 && c < 7, level:.04 + .26 * clamp01((c - .6) / 6), bed:0, water:true }; },   // نبلّل الفلتر
+    bloom: (u) => ({ pour:u > .5 && u < 3.5, drip:u > 2.5 && u < 9, level:.03 + .07 * clamp01((u - 2.5) / 6), bed:1 + .35 * easeInOut(clamp01((u - 1) / 4)), rest:u >= 3.5 }),   // صبّة ثم راحة
+    drain: (u) => { const c = u % 13; return { pour:false, drip:c < 10, level:.5 + .35 * clamp01(c / 10), bed:1, away:true }; },                 // القهوة تنزل بدون صب
+  };
   g.userData = { parts, tiltX:0,
+    setScene(s, again) { if (s === scene && !again) return; scene = s; st = 0; },
     tick(t, dt, ex) {
-      applyExplode(parts, ex);
-      const brewing = ex < .05;
-      const cycle = (t % 12) / 12;
-      server.userData.level.scale.y = .05 + cycle * .8;
-      stream.visible = drip.visible = brewing;
-      stream.visible = brewing && cycle < .72;
+      applyExplode(parts, ex); st += dt;
+      const brewing = ex < .05, cycle = (t % 12) / 12;
+      const S = SCENES[scene]?.(st) || { pour:cycle < .72, drip:true, level:.05 + cycle * .8, bed:1 };
+      const level = server.userData.level;
+      server.userData.setLevel(S.level); level.material = drip.material = S.water ? MAT.water : MAT.coffee;
+      setBed(S.bed);
+      kettle.visible = !S.away || !brewing;
+      kettle.rotation.z += ((S.rest ? .08 : .42) - kettle.rotation.z) * Math.min(1, dt * 4);   // يرتاح الإبريق بعد الصب
+      drip.visible = brewing && S.drip;
+      stream.visible = brewing && S.pour;
       g.userData.pouring = stream.visible;                                     // للأصوات
       stream.scale.x = stream.scale.z = 1 + .22 * Math.sin(t * 24);
       const surf = server.userData.surfaceY(), top = .45, phase = (t * 1.5) % 1;
       drip.position.set(0, top - phase * phase * (top - surf), 0);           // تسارع مع الجاذبية
-      if (brewing && phase < lastPhase) {                                      // القطرة وصلت
+      if (drip.visible && phase < lastPhase) {                                      // القطرة وصلت
         g.userData.onDrip?.();
         ripples.spawn(new THREE.Vector3(0, surf + .003, 0), .22);
         for (let i = 0; i < 4; i++) splash.spawn(new THREE.Vector3(0, surf + .01, 0),
@@ -156,7 +181,7 @@ export function makeV60() {
         const a = Math.random() * 6.28, r = Math.random() * .2;
         steam.spawn(new THREE.Vector3(Math.cos(a) * r, .95, Math.sin(a) * r), new THREE.Vector3((Math.random() - .5) * .05, .2 + Math.random() * .08, 0),
                     { life:2.4, size:.16, op:.32, grow:1.6 });
-        if (Math.random() < .35) steam.spawn(POUR.clone().add(new THREE.Vector3(.04, .02, 0)), new THREE.Vector3(.02, .15, 0), { life:1.6, size:.1, op:.25, grow:1.4 });
+        if (kettle.visible && Math.random() < .35) steam.spawn(POUR.clone().add(new THREE.Vector3(.04, .02, 0)), new THREE.Vector3(.02, .15, 0), { life:1.6, size:.1, op:.25, grow:1.4 });
       }
       steam.update(dt); splash.update(dt); ripples.update(dt);
     } };
@@ -203,16 +228,51 @@ export function makeScale() {
     { obj:pad,    offset:[0,.18,0],  label:"سطح الوزن",  at:[.33,.04,0] },
     { obj:body,   offset:[0,0,0],    label:"الشاشة",     at:[0,.02,.39] },
   ];
-  let last = -1, done = false;
+  let last = -1, done = false, scene = null, st = 0, rig = null;
+  // القمع والإبريق فوق الميزان: ينضافون بس وقت خطوات التحضير
+  const makeRig = () => {
+    const d = makeDripper(), root = new THREE.Group(); root.scale.setScalar(.6); root.add(d.cone, d.filter);
+    const kettle = makeKettle(), water = new THREE.Mesh(new THREE.CylinderGeometry(.009, .012, .44, 10, 1, true), MAT.water);
+    root.add(kettle, water);
+    return { ...d, root, kettle, water, grounds:new Particles(root, 24, { kind:"dot", color:0x5a3620 }), acc:0 };
+  };
+  const SCENES = {
+    prep: (u) => ({ grams:0, sec:0, level:0, bed:0, drop:u }),                                                  // القطع تنزل فوق بعض
+    dose: (u) => { const c = u % 10, f = clamp01(c / 3.5); return { grams:c < 5 ? 15 * f : 0, sec:0, level:0, bed:f, grounds:c < 3.3, beep:c >= 5 }; },   // ١٥ غرام ثم تصفير
+    pour: (u) => { const f = clamp01((u % 14) / 10); return { grams:30 + 210 * f, sec:Math.floor(30 + 90 * f), level:.05 + .72 * f, bed:1.1, pouring:f < 1, full:f >= 1, beep:f >= 1 }; },   // من ٣٠ لين ٢٤٠
+  };
   g.userData = { parts, tiltX:-.25,
+    setScene(s, again) {
+      if (s === scene && !again) return;
+      scene = s; st = 0; done = false;
+      if (s) g.add((rig ??= makeRig()).root); else if (rig) g.remove(rig.root);
+    },
     tick(t, dt, ex) {
-      applyExplode(parts, ex);
-      const cycle = (t % 12) / 12, grams = Math.min(240, cycle * 290), sec = Math.floor(cycle * 180);
-      server.userData.level.scale.y = .05 + (grams / 240) * .72;
-      pour.visible = ex < .05 && grams < 240;
-      const full = grams >= 240;
-      if (full && !done) { g.userData.onFull?.(); glow.spawn(new THREE.Vector3(0, .06, .45), new THREE.Vector3(), { life:1.2, size:.5, op:.9, grow:.6 }); }
-      done = full; glow.update(dt);
+      applyExplode(parts, ex); st += dt;
+      const S = SCENES[scene]?.(st);
+      const cycle = (t % 12) / 12, grams = S ? S.grams : Math.min(240, cycle * 290), sec = S ? S.sec : Math.floor(cycle * 180);
+      const level = server.userData.level;
+      level.visible = !S || S.level > 0; server.userData.setLevel(S ? Math.max(.03, S.level) : .05 + (grams / 240) * .72);
+      pour.visible = !S && ex < .05 && grams < 240;
+      g.userData.pouring = !!S?.pouring && ex < .05;                                                               // للأصوات
+      if (S) {
+        const u = S.drop ?? 9;
+        server.position.y += dropIn(u / .8, .5);
+        rig.root.position.copy(server.position); rig.root.position.y += dropIn((u - .7) / .8, .5) + ex * .25;
+        rig.cone.visible = u > .7; rig.filter.visible = u > 1.4; rig.filter.position.y = dropIn((u - 1.4) / .8, .6);
+        rig.setBed(S.bed);
+        // الماء يلف بحركة دائرية، والإبريق معه
+        const a = st * 2.6, wx = Math.cos(a) * .09, wz = Math.sin(a) * .09, tip = rig.kettle.userData.tipLocal;
+        rig.water.visible = g.userData.pouring; rig.water.position.set(wx, .92, wz);
+        rig.kettle.visible = !!(S.pouring && ex < .05); rig.kettle.position.set(wx - tip.x, 1.14 - tip.y, wz);
+        rig.acc += dt;
+        if (S.grounds && ex < .05 && rig.acc > .05) { rig.acc = 0;
+          rig.grounds.spawn(new THREE.Vector3((Math.random() - .5) * .12, 1.25, (Math.random() - .5) * .12), new THREE.Vector3(0, -.4, 0), { life:.5, size:.035, op:1, gravity:2.2 }); }
+        rig.grounds.update(dt);
+      }
+      const full = S ? !!S.full : grams >= 240, beep = S ? !!S.beep : full;
+      if (beep && !done) { g.userData.onFull?.(); glow.spawn(new THREE.Vector3(0, .06, .45), new THREE.Vector3(), { life:1.2, size:.5, op:.9, grow:.6 }); }
+      done = beep; glow.update(dt);
       const key = Math.floor(grams * 10) + sec * 10000 + (full ? 1 : 0) * Math.floor(t * 3) * 1e7; if (key === last) return; last = key;
       x.fillStyle = "#0d0b0a"; x.fillRect(0, 0, 512, 128);
       const blink = full && Math.floor(t * 3) % 2 === 0;
