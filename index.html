@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="اكتشف قهوتك: تجربة واقع معزز لأدوات قهوة V60، تصميم محمد خالد بوقري">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="محمد خالد بوقري">
-<link rel="stylesheet" href="fonts/fonts.css?v=202612231313">
+<link rel="stylesheet" href="fonts/fonts.css?v=202612231321">
 <style>
   :root { --dark:#1B120D; --dark-2:#241812; --dark-3:#2E2018; --amber:#F0A53C; --amber-d:#D98E26; --cream:#F6EEE2; --cream-2:#EADCC6; --ink:#2A1B12; --brown:#8A5A33; --green:#3F8F5A; --line:rgba(246,238,226,.12); }
   * { box-sizing:border-box; }
@@ -57,17 +57,7 @@
   .hero h1 { margin:10px 0 12px; font-size:clamp(44px, 8vw, 84px); line-height:1.1; font-weight:700; }
   .hero p { margin:0 0 30px; font-size:clamp(17px, 2.2vw, 21px); font-weight:300; max-width:34ch; }
   .hero .actions { display:flex; gap:12px; flex-wrap:wrap; }
-  .hero .wrap { display:grid; grid-template-columns:1fr auto; align-items:center; gap:40px; padding:70px 0 70px; }
-  .phone { margin:0; display:flex; flex-direction:column; align-items:center; gap:16px; }
-  .phone-in { position:relative; width:280px; padding:26px 10px 16px; border-radius:46px; background:#0c0806;
-    box-shadow:0 0 0 1.5px rgba(246,238,226,.16), 0 40px 80px -28px rgba(0,0,0,.85), 0 0 60px -10px rgba(240,165,60,.25); }
-  .phone video { display:block; width:100%; aspect-ratio:600 / 1298; object-fit:cover; border-radius:36px; background:#1b120d; }
-  .phone .notch { position:absolute; top:11px; left:50%; width:54px; height:5px; margin-left:-27px; border-radius:5px; background:#2e2018; }
-  .phone figcaption { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; background:rgba(27,18,13,.75); border:1px solid var(--line); padding:7px 14px; border-radius:99px; }
-  .phone figcaption i { width:8px; height:8px; border-radius:50%; background:var(--amber); box-shadow:0 0 0 0 rgba(240,165,60,.6); animation:live 1.8s infinite; }
-  @keyframes live { 70% { box-shadow:0 0 0 8px rgba(240,165,60,0); } 100% { box-shadow:0 0 0 0 rgba(240,165,60,0); } }
-  @media (max-width: 860px) { .hero .wrap { grid-template-columns:1fr; padding:60px 0 50px; } .phone-in { width:230px; border-radius:40px; } .phone video { border-radius:31px; } }
-  @media (prefers-reduced-motion: reduce) { .phone figcaption i { animation:none; } }
+  .hero .wrap { padding:110px 0 90px; }
 
   section { padding:84px 0; }
   .sec-h { margin:0 0 8px; font-size:clamp(30px, 4.5vw, 42px); line-height:1.25; font-weight:700; }
@@ -302,10 +292,6 @@
       <a class="btn btn-ghost" href="#code">شوف الأكواد</a>
     </div>
       </div>
-    <figure class="phone">
-      <div class="phone-in"><video src="assets/demo.mp4" poster="assets/demo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="فيديو يوضح التجربة وهي شغّالة"></video><i class="notch" aria-hidden="true"></i></div>
-      <figcaption><i></i>شوف التجربة وهي شغّالة</figcaption>
-    </figure>
   </div>
 </div>
 
@@ -593,7 +579,7 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231313"></script>
-<script src="motion.js?v=202612231313"></script>
+<script src="identity.js?v=202612231321"></script>
+<script src="motion.js?v=202612231321"></script>
 </body>
 </html>

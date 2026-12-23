@@ -11,7 +11,7 @@
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   // ---------- البطاقات: نلف محتواها في طبقة داخلية عشان تميل هي، والبطاقة نفسها ثابتة تحت الماوس ----------
-  const TILT = [[".phone-in", 10, 8], [".try .card, .feat", 14, 12], [".stack > .st", 12, 10], [".swatch-panel", 5, 4], [".type-card", 3, 3], [".code-box", 3, 2.5], [".credit .card", 8, 7]];
+  const TILT = [[".try .card, .feat", 14, 12], [".stack > .st", 12, 10], [".swatch-panel", 5, 4], [".type-card", 3, 3], [".code-box", 3, 2.5], [".credit .card", 8, 7]];
   TILT.forEach(([sel, ax, ay]) => $$(sel).forEach((el) => {
     const inner = document.createElement("div");
     inner.className = el.className + " tilt-in";
@@ -30,13 +30,12 @@
     // ---------- اللحظة الأساسية: العنوان يطلع من البخار ----------
     const tl = gsap.timeline({ defaults: { ease: EASE } });
     if (reduce) {
-      tl.from(".hero-text > *, .phone", { autoAlpha: 0, duration: .4, stagger: .06 });
+      tl.from(".hero-text > *", { autoAlpha: 0, duration: .4, stagger: .06 });
     } else {
       tl.from(".hero-bg", { scale: 1.18, duration: 2.2, ease: "power2.out" }, 0)
         .from(".hero .eyebrow", { autoAlpha: 0, y: 12, duration: .7 }, .15)
         .from(".hero h1 .w", { autoAlpha: 0, y: 46, filter: "blur(14px)", duration: 1.1, stagger: .16 }, .25)
         .from(".hero-text > p", { autoAlpha: 0, y: 18, filter: "blur(6px)", duration: .8 }, .7)
-        .from(".phone", { autoAlpha: 0, y: 60, rotation: -6, duration: 1.2 }, .45)
         .from(".hero .actions .btn", { autoAlpha: 0, y: 16, duration: .7, stagger: .08 }, .85)
         .from(".steam", { autoAlpha: 0, duration: 1.5 }, 1);
       // البخار يوقف لما تنزل عن البداية
@@ -127,15 +126,18 @@
       const hx = gsap.quickTo(".hero-bg", "x", { duration: 1.2, ease: "power2" }), hy = gsap.quickTo(".hero-bg", "y", { duration: 1.2, ease: "power2" });
       const cup = $(".cup-stage"); if (cup) gsap.set(cup, { transformPerspective: 900 });
       const cy = cup ? gsap.quickTo(cup, "rotationY", { duration: 1, ease: "power2" }) : () => {};
-      let b0 = null;
+      const io = new IntersectionObserver((es) => es.forEach((en) => { const c = cards.find((x) => x.card === en.target); if (c) c.on = en.isIntersecting; }));
+      cards.forEach((c) => io.observe(c.card));
+      let b0 = null, last = 0;
       const onTilt = (e) => {
         if (e.beta == null) return;
+        const now = performance.now(); if (now - last < 33) return; last = now;      // ٣٠ مرة بالثانية تكفي
         if (b0 === null) b0 = e.beta;
         b0 += (e.beta - b0) * .02;                       // الوضع اللي تمسك فيه الجوال يصير هو «المستوي» مع الوقت
         const gx = cl((e.gamma || 0) / 25), gy = cl((e.beta - b0) / 20);
         document.documentElement.classList.add("gyro");
         for (const c of cards) {
-          const r = c.card.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue;
+          if (!c.on) continue;
           c.ry(gx * +c.card.dataset.ax * .7); c.rx(-gy * +c.card.dataset.ay * .7);
           c.inner.style.setProperty("--mx", 50 + gx * 45 + "%"); c.inner.style.setProperty("--my", 50 + gy * 45 + "%");
         }
