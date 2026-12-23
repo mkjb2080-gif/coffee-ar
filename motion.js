@@ -23,6 +23,27 @@
   // الأزرار: المحتوى يتحرك (المغناطيس)، والزر ثابت
   $$(".btn").forEach((b) => { const m = document.createElement("span"); m.className = "mag"; while (b.firstChild) m.appendChild(b.firstChild); b.appendChild(m); });
 
+  // ---------- حبوب قهوة صغيرة تطفو في الأقسام البنية (على الأطراف، خفيفة) ----------
+  const BEAN = '<svg viewBox="0 0 24 24"><g transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.4" ry="9.4" fill="currentColor"/><path d="M14.6 4.6c-3.4 2.6-.9 5.6-2.6 7.6s-3 2.4-2.6 7.2" fill="none" stroke="#1B120D" stroke-width="1.5" stroke-linecap="round"/></g></svg>';
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const sprinkle = (sec, n) => {
+    if (!sec) return; sec.classList.add("has-beans");
+    const box = document.createElement("div"); box.className = "beans"; box.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : 0, x = side ? 84 + rnd() * 13 : 1 + rnd() * 13;      // على الأطراف بعيد عن الكلام
+      box.insertAdjacentHTML("beforeend", BEAN.replace("<svg ", `<svg style="--x:${x.toFixed(1)}%;--y:${(6 + rnd() * 84).toFixed(1)}%;--s:${Math.round(13 + rnd() * 15)}px;--o:${(.16 + rnd() * .16).toFixed(2)};--d:${(4.5 + rnd() * 4).toFixed(1)}s;--dl:${(-rnd() * 6).toFixed(1)}s;--a:${Math.round(5 + rnd() * 8)}px;--r:${Math.round(6 + rnd() * 14)}deg;${rnd() > .6 ? '--c:#C98A4B;' : ''}" `));
+    }
+    sec.prepend(box);
+    // لما القسم يطلع برا الشاشة، الحبوب توقف (عشان الجوال ما يثقل)
+    new IntersectionObserver(([e]) => box.classList.toggle("paused", !e.isIntersecting)).observe(sec);
+  };
+  sprinkle($("#try"), 10); sprinkle($("#features"), 8); sprinkle($("#identity"), 12); sprinkle($(".credit"), 8);
+  // أمواج الحليب توقف برا الشاشة، وما تتحرك أبداً لو الجهاز مفعّل تقليل الحركة
+  $$("svg.wave").forEach((w) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { w.pauseAnimations(); return; }
+    new IntersectionObserver(([e]) => e.isIntersecting ? w.unpauseAnimations() : w.pauseAnimations()).observe(w);
+  });
+
   const mm = gsap.matchMedia();
   mm.add({ motion: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
     const { reduce } = ctx.conditions;

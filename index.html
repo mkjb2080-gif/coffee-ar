@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="اكتشف قهوتك: تجربة واقع معزز لأدوات قهوة V60، تصميم محمد خالد بوقري">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="محمد خالد بوقري">
-<link rel="stylesheet" href="fonts/fonts.css?v=202612231321">
+<link rel="stylesheet" href="fonts/fonts.css?v=202612231436">
 <style>
   :root { --dark:#1B120D; --dark-2:#241812; --dark-3:#2E2018; --amber:#F0A53C; --amber-d:#D98E26; --cream:#F6EEE2; --cream-2:#EADCC6; --ink:#2A1B12; --brown:#8A5A33; --green:#3F8F5A; --line:rgba(246,238,226,.12); }
   * { box-sizing:border-box; }
@@ -104,6 +104,21 @@
 
   /* التقنيات */
   .light { background:var(--cream); color:var(--ink); }
+  /* أمواج الحليب حول قسم التقنيات */
+  #tech { position:relative; }
+  .wave { position:absolute; left:0; width:100%; height:70px; display:block; pointer-events:none; }
+  .wave-top { bottom:calc(100% - 1px); }
+  .wave-bottom { top:calc(100% - 1px); transform:scaleY(-1); }
+  #tech + section { padding-top:120px; }
+  /* حبوب القهوة اللي تطفو في الأقسام البنية */
+  .beans { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .beans svg { position:absolute; width:var(--s); height:var(--s); left:var(--x); top:var(--y); opacity:var(--o); color:var(--c, #F0A53C);
+    animation:bob var(--d) ease-in-out var(--dl) infinite alternate; will-change:transform; }
+  .beans.paused svg { animation-play-state:paused; }
+  @keyframes bob { from { transform:translateY(calc(var(--a) * -1)) rotate(calc(var(--r) * -1)); } to { transform:translateY(var(--a)) rotate(var(--r)); } }
+  .has-beans { position:relative; } .has-beans > .wrap { position:relative; z-index:1; }
+  @media (max-width: 700px) { .beans svg:nth-child(2n) { display:none; } }
+  @media (prefers-reduced-motion: reduce) { .beans svg { animation:none; } }
   .light .sec-p { opacity:.8; }
   .stack { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
   .stack .st { background:#fff; border-radius:20px; padding:20px; border:1px solid var(--cream-2); }
@@ -351,6 +366,26 @@
 </section>
 
 <section id="tech" class="light">
+  <svg class="wave wave-top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#EADCC6" d="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z">
+      <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+        values="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z;M0,22 C220,46 440,48 660,28 C880,10 1120,12 1440,38 L1440,70 L0,70 Z;M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z"/>
+    </path>
+    <path fill="#F6EEE2" d="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z">
+      <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+        values="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z;M0,40 C240,58 520,58 780,42 C1040,28 1260,30 1440,48 L1440,70 L0,70 Z;M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z"/>
+    </path>
+  </svg>
+  <svg class="wave wave-bottom" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#EADCC6" d="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z">
+      <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+        values="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z;M0,22 C220,46 440,48 660,28 C880,10 1120,12 1440,38 L1440,70 L0,70 Z;M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z"/>
+    </path>
+    <path fill="#F6EEE2" d="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z">
+      <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+        values="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z;M0,40 C240,58 520,58 780,42 C1040,28 1260,30 1440,48 L1440,70 L0,70 Z;M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z"/>
+    </path>
+  </svg>
   <div class="wrap">
     <h2 class="sec-h">التقنيات المستخدمة</h2>
     <p class="sec-p">كلها مجانية ومفتوحة المصدر، بدون أي برنامج مدفوع.</p>
@@ -579,7 +614,7 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231321"></script>
-<script src="motion.js?v=202612231321"></script>
+<script src="identity.js?v=202612231436"></script>
+<script src="motion.js?v=202612231436"></script>
 </body>
 </html>
