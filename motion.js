@@ -37,7 +37,7 @@
         .from(".steam", { autoAlpha: 0, duration: 1.5 }, 1);
       // البخار يوقف لما تنزل عن البداية
       ScrollTrigger.create({ trigger: ".hero", start: "top top", end: "bottom top",
-        onToggle: (st) => $(".steam").classList.toggle("paused", !st.isActive) });
+        onToggle: (st) => $(".hero .steam").classList.toggle("paused", !st.isActive) });
     }
 
     // ---------- العناوين: تنكشف من اليمين لليسار مثل اتجاه القراءة ----------
@@ -55,6 +55,17 @@
         onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, rotationX: 0, duration: .8, ease: EASE, stagger: { each: .08, amount: .4 }, clearProps: "transform" }) });
     });
     gsap.from(".codes figure", { autoAlpha: 0, scale: reduce ? 1 : .9, duration: .7, ease: "back.out(1.4)", stagger: .12, scrollTrigger: { trigger: ".codes", start: "top 85%", once: true } });
+    // الكوب: الألوان تنصبّ طبقة فوق طبقة من تحت
+    const pour = gsap.timeline({ scrollTrigger: { trigger: ".cup", start: "top 80%", once: true }, defaults: { ease: EASE } });
+    if (reduce) pour.from(".cup-stage > *", { autoAlpha: 0, duration: .4 });
+    else pour.from(".cup, .saucer", { autoAlpha: 0, y: 24, duration: .7 })
+      .from(".cup .layer", { scaleY: 0, duration: .7, stagger: { each: .2, from: "end" }, ease: "power3.out" }, "-=.3")
+      .from(".drop", { autoAlpha: 0, scale: 0, rotation: -120, duration: .7, ease: "back.out(2)", clearProps: "transform" }, "-=.2")
+      .from(".swatch-panel", { autoAlpha: 0, x: -30, duration: .8 }, .2);
+    gsap.from(".type-card", { autoAlpha: 0, y: reduce ? 0 : 30, duration: .8, ease: EASE, scrollTrigger: { trigger: ".type-card", start: "top 88%", once: true } });
+    if (!reduce) ScrollTrigger.create({ trigger: ".abc", start: "top 85%", once: true,
+      onEnter: () => gsap.from(".abc span", { autoAlpha: 0, y: 14, duration: .5, ease: "back.out(2)", stagger: { each: .025 } }) });
+
     gsap.from(".code-box", { autoAlpha: 0, y: reduce ? 0 : 30, duration: .8, ease: EASE, scrollTrigger: { trigger: ".code-box", start: "top 88%", once: true } });
     gsap.from(".credit .card", { autoAlpha: 0, scale: reduce ? 1 : .96, duration: .8, ease: EASE, scrollTrigger: { trigger: ".credit", start: "top 85%", once: true } });
 
