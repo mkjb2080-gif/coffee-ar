@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="محمد خالد بوقري">
 <script type="importmap">{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }</script>
-<link rel="stylesheet" href="fonts/fonts.css?v=202612231542">
+<link rel="stylesheet" href="fonts/fonts.css?v=202612231556">
 <style>
   :root { --dark:#1B120D; --dark-2:#241812; --dark-3:#2E2018; --amber:#F0A53C; --amber-d:#D98E26; --cream:#F6EEE2; --cream-2:#EADCC6; --ink:#2A1B12; --brown:#8A5A33; --green:#3F8F5A; --line:rgba(246,238,226,.12); }
   * { box-sizing:border-box; }
@@ -45,7 +45,7 @@
   header { position:sticky; top:0; z-index:5; background:rgba(27,18,13,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
   header .wrap { display:flex; align-items:center; justify-content:space-between; height:64px; gap:16px; }
   .h-actions { display:flex; align-items:center; gap:10px; }
-  .snd-btn { width:42px; height:42px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:var(--cream); display:grid; place-items:center; cursor:pointer; transition:background .2s, border-color .2s, color .2s; }
+  .snd-btn { width:44px; height:44px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:var(--cream); display:grid; place-items:center; cursor:pointer; transition:background .2s, border-color .2s, color .2s; }
   .snd-btn:hover { background:var(--dark-3); }
   .snd-btn svg { width:20px; height:20px; }
   .snd-btn .w1, .snd-btn .w2 { opacity:0; transition:opacity .25s; } .snd-btn .x { transition:opacity .25s; }
@@ -254,6 +254,7 @@
   .weights { display:flex; gap:6px; background:var(--dark); padding:5px; border-radius:14px; border:1px solid var(--line); }
   .weights button { font:inherit; font-size:14px; font-weight:600; color:var(--cream); background:transparent; border:0; height:38px; padding:0 14px; border-radius:10px; cursor:pointer; transition:background .2s, color .2s; }
   .weights button:hover { background:var(--dark-3); }
+  @media (pointer: coarse) { .weights button, #code-copy, #code-link { min-height:44px; } }
   .weights button[aria-pressed="true"] { background:var(--amber); color:var(--dark); }
   .specimen { font-size:clamp(56px, 9vw, 120px); line-height:1.25; font-weight:600; margin:18px 0 0; outline:none; border-radius:14px; padding:0 8px; transition:background .2s; overflow-wrap:anywhere; caret-color:var(--amber); }
   .specimen:hover, .specimen:focus { background:rgba(246,238,226,.04); }
@@ -298,7 +299,7 @@
   .pr-card { background:var(--dark-2); border:1px solid var(--line); border-radius:22px; padding:22px 24px; position:relative; }
   .pr-card h3 { margin:0 0 6px; font-size:20px; }
   .pr-card p { margin:0; font-size:15px; font-weight:300; line-height:1.8; opacity:.88; }
-  .pr-n { position:absolute; top:16px; left:20px; font-size:34px; line-height:1; color:var(--amber); opacity:.25; font-weight:700; }
+  .pr-n { position:absolute; top:16px; left:20px; font-size:34px; line-height:1; color:var(--amber); opacity:.5; font-weight:700; }
   .pr-sw { display:flex; gap:6px; margin-top:14px; } .pr-sw i { width:30px; height:30px; border-radius:9px; border:1px solid rgba(246,238,226,.2); }
   .pr-kc { display:flex; gap:14px; margin-top:14px; align-items:flex-end; }
   .pr-kc figure { margin:0; text-align:center; font-size:12.5px; opacity:.9; }
@@ -353,11 +354,16 @@
   .cur-on.cur-out #cur-bean, .cur-on.cur-out #cur-ring { opacity:0; }
 
   ::selection { background:var(--amber); color:var(--dark); }
+  .skip { position:fixed; top:10px; right:10px; z-index:50; background:var(--amber); color:var(--dark); font-weight:700; padding:10px 18px; border-radius:12px; text-decoration:none; transform:translateY(-160%); transition:transform .2s; }
+  .skip:focus { transform:none; }
+  .specimen:focus-visible { outline:2px solid var(--amber); outline-offset:6px; border-radius:8px; }
+  #main:focus { outline:none; }
   a:focus-visible, button:focus-visible { outline:2px solid var(--amber); outline-offset:3px; }
   @media (prefers-reduced-motion: reduce) { .steam { display:none; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 
 <header>
   <div class="wrap">
@@ -374,12 +380,12 @@
       <button class="snd-btn" id="snd-btn" type="button" aria-pressed="false" aria-label="تشغيل الأصوات" title="تشغيل الأصوات">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="M22 9l-6 6M16 9l6 6"/></svg>
       </button>
-      <a class="btn btn-amber" href="ar.html" target="_blank" rel="noopener" style="height:42px;padding:0 18px;font-size:15px">ابدأ التجربة</a>
+      <a class="btn btn-amber" href="ar.html" target="_blank" rel="noopener" style="height:44px;padding:0 18px;font-size:15px">ابدأ التجربة</a>
     </div>
   </div>
 </header>
 
-<div class="hero">
+<div class="hero" id="main" tabindex="-1">
   <div class="hero-bg" aria-hidden="true"></div>
   <svg class="steam" viewBox="0 0 120 160" aria-hidden="true"><path d="M30 150c-14-22 14-34 0-58s12-36 2-60"/><path d="M60 150c-14-22 14-34 0-58s12-36 2-60"/><path d="M90 150c-14-22 14-34 0-58s12-36 2-60"/></svg>
   <div class="wrap">
@@ -410,7 +416,7 @@
         <p>الباركود يفتح التجربة في جوالك، وبعدها وجّه الكاميرا على صورة الميدالية.</p>
         <div class="codes">
           <figure><div><img class="qr" src="assets/qr.png" alt="باركود يفتح التجربة"></div><figcaption>باركود التجربة</figcaption></figure>
-          <figure><div><img class="kc" src="cards/card.png" alt="صورة الميدالية"></div><figcaption>صورة الميدالية</figcaption></figure>
+          <figure><div><img class="kc" src="assets/keychain-view.jpg" width="720" height="960" alt="صورة الميدالية"></div><figcaption>صورة الميدالية</figcaption></figure>
         </div>
         <div class="dl-row">
           <a class="btn btn-amber btn-sm" href="cards/card.png" download="Ektashef-Qahwatak-Keychain.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>اضغط هنا لتنزيل صورة الميدالية</a>
@@ -548,31 +554,31 @@
       <ol class="pr-list">
         <li class="pr-step">
           <span class="pr-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span>
-          <div class="pr-card"><b class="pr-n">١</b><h3>الفكرة</h3><p>بدل ما أشرح أدوات القهوة بالكلام، خليت اللي يتعلّم يشوفها قدامه: طاولة قهوة ثلاثية الأبعاد تطلع من ميدالية صغيرة.</p></div>
+          <div class="pr-card"><b class="pr-n" aria-hidden="true">١</b><h3>الفكرة</h3><p>بدل ما أشرح أدوات القهوة بالكلام، خليت اللي يتعلّم يشوفها قدامه: طاولة قهوة ثلاثية الأبعاد تطلع من ميدالية صغيرة.</p></div>
         </li>
         <li class="pr-step">
           <span class="pr-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></span>
-          <div class="pr-card"><b class="pr-n">٢</b><h3>المحتوى</h3><p>كتبت معلومات كل أداة وخطوات تحضير <span class="nw">الـ V60</span>، وبسّطتها لنقاط قصيرة يفهمها أي أحد من أول مرة.</p></div>
+          <div class="pr-card"><b class="pr-n" aria-hidden="true">٢</b><h3>المحتوى</h3><p>كتبت معلومات كل أداة وخطوات تحضير <span class="nw">الـ V60</span>، وبسّطتها لنقاط قصيرة يفهمها أي أحد من أول مرة.</p></div>
         </li>
         <li class="pr-step">
           <span class="pr-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg></span>
-          <div class="pr-card"><b class="pr-n">٣</b><h3>الهوية</h3><p>اخترت الألوان من كوب القهوة نفسه، وخط IBM Plex Sans Arabic لأنه واضح على الجوال.</p><div class="pr-sw"><i style="background:#F6EEE2"></i><i style="background:#F0A53C"></i><i style="background:#2A1B12"></i><i style="background:#1B120D"></i><i style="background:#3FBF6F"></i></div></div>
+          <div class="pr-card"><b class="pr-n" aria-hidden="true">٣</b><h3>الهوية</h3><p>اخترت الألوان من كوب القهوة نفسه، وخط IBM Plex Sans Arabic لأنه واضح على الجوال.</p><div class="pr-sw"><i style="background:#F6EEE2"></i><i style="background:#F0A53C"></i><i style="background:#2A1B12"></i><i style="background:#1B120D"></i><i style="background:#3FBF6F"></i></div></div>
         </li>
         <li class="pr-step">
           <span class="pr-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="7" r="1.4"/><path d="M9 12h6M9 15.5h4"/></svg></span>
-          <div class="pr-card"><b class="pr-n">٤</b><h3>تصميم الميدالية</h3><p>وجه فيه صورة الأدوات تتعرف عليها الكاميرا، وظهر فيه باركود يفتح التجربة مباشرة.</p><div class="pr-kc"><figure><img src="assets/keychain-front.jpg" alt="وجه الميدالية" loading="lazy"><figcaption>الوجه</figcaption></figure><figure><img src="assets/qr.png" alt="ظهر الميدالية: الباركود" loading="lazy" class="qr"><figcaption>الظهر</figcaption></figure></div></div>
+          <div class="pr-card"><b class="pr-n" aria-hidden="true">٤</b><h3>تصميم الميدالية</h3><p>وجه فيه صورة الأدوات تتعرف عليها الكاميرا، وظهر فيه باركود يفتح التجربة مباشرة.</p><div class="pr-kc"><figure><img src="assets/keychain-front.jpg" alt="وجه الميدالية" loading="lazy"><figcaption>الوجه</figcaption></figure><figure><img src="assets/qr.png" alt="ظهر الميدالية: الباركود" loading="lazy" class="qr"><figcaption>الظهر</figcaption></figure></div></div>
         </li>
         <li class="pr-step">
           <span class="pr-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span>
-          <div class="pr-card"><b class="pr-n">٥</b><h3>الطباعة</h3><p>طبعتها في المطبعة على أكريليك، بمقاس ٤٫٥ × ٧ سم ومعها خرم عشان تتعلّق.</p><div class="pr-tags"><span>أكريليك</span><span>٤٫٥ × ٧ سم</span><span>وجهين</span></div></div>
+          <div class="pr-card"><b class="pr-n" aria-hidden="true">٥</b><h3>الطباعة</h3><p>طبعتها في المطبعة على أكريليك، بمقاس ٤٫٥ × ٧ سم ومعها خرم عشان تتعلّق.</p><div class="pr-tags"><span>أكريليك</span><span>٤٫٥ × ٧ سم</span><span>وجهين</span></div></div>
         </li>
         <li class="pr-step">
           <span class="pr-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-5 4 5 4M15 8l5 4-5 4"/></svg></span>
-          <div class="pr-card"><b class="pr-n">٦</b><h3>البرمجة</h3><p>بنيتها كموقع يشتغل من المتصفح على طول (WebAR) بمساعدة الذكاء الاصطناعي Claude، بدون أي برنامج مدفوع.</p><div class="pr-tags"><span>MindAR</span><span>Three.js</span><span>GitHub Pages</span></div></div>
+          <div class="pr-card"><b class="pr-n" aria-hidden="true">٦</b><h3>البرمجة</h3><p>بنيتها كموقع يشتغل من المتصفح على طول (WebAR) بمساعدة الذكاء الاصطناعي Claude، بدون أي برنامج مدفوع.</p><div class="pr-tags"><span>MindAR</span><span>Three.js</span><span>GitHub Pages</span></div></div>
         </li>
         <li class="pr-step">
           <span class="pr-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="m9.5 10 2 2 3.5-3.5"/></svg></span>
-          <div class="pr-card"><b class="pr-n">٧</b><h3>التجربة والتعديل</h3><p>جربتها بنفسي على الجوال والآيباد واللابتوب، وعدّلت كثير لين صارت بهالشكل: بسّطت الشاشات، وشلت الزايد، وأضفت زر الخطوات.</p></div>
+          <div class="pr-card"><b class="pr-n" aria-hidden="true">٧</b><h3>التجربة والتعديل</h3><p>جربتها بنفسي على الجوال والآيباد واللابتوب، وعدّلت كثير لين صارت بهالشكل: بسّطت الشاشات، وشلت الزايد، وأضفت زر الخطوات.</p></div>
         </li>
       </ol>
     </div>
@@ -744,8 +750,8 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231542"></script>
-<script type="module" src="hero3d.js?v=202612231542"></script>
-<script src="motion.js?v=202612231542"></script>
+<script src="identity.js?v=202612231556"></script>
+<script type="module" src="hero3d.js?v=202612231556"></script>
+<script src="motion.js?v=202612231556"></script>
 </body>
 </html>

@@ -257,55 +257,60 @@
     // كل حركة دخول تتكرر: تشتغل كل ما دخل العنصر الشاشة (من تحت أو من فوق)،
     // وترجع لوضعها الأول بهدوء لما يطلع العنصر من الشاشة كامل (عشان ما يختفي قدامك)
     const replay = (trigger, anim, start = "top 88%", end = "bottom 12%") => {
+      if (reduce) { anim.progress(1); return; }                               // تقليل الحركة: المحتوى ظاهر دايماً بدون إخفاء ورجوع
       anim.pause(0);
       ScrollTrigger.create({ trigger, start, end, onEnter: () => anim.restart(), onEnterBack: () => anim.restart() });
       ScrollTrigger.create({ trigger, start: "top bottom", end: "bottom top", onLeave: () => anim.pause(0), onLeaveBack: () => anim.pause(0) });
     };
+    addEventListener("focusin", (e) => {
+      for (let el = e.target; el && el !== document.body; el = el.parentElement)
+        if (el.style.opacity !== "" && +el.style.opacity < 1) gsap.to(el, { opacity: 1, duration: .25, overwrite: "auto" });
+    });
     const TL = () => gsap.timeline({ paused: true, defaults: { ease: EASE } });
     const Y = (v) => reduce ? 0 : v;
 
     // ---------- اللحظة الأساسية: العنوان يطلع من البخار ----------
     if (!reduce) {
       gsap.from(".hero-bg", { scale: 1.18, duration: 2.2, ease: "power2.out" });
-      gsap.from(".steam", { autoAlpha: 0, duration: 1.5, delay: 1 });
+      gsap.from(".steam", { opacity: 0, duration: 1.5, delay: 1 });
       ScrollTrigger.create({ trigger: ".hero", start: "top top", end: "bottom top",
         onToggle: (st) => $(".hero .steam").classList.toggle("paused", !st.isActive) });
     }
     const hero = TL();
-    if (reduce) hero.from(".hero-text > *", { autoAlpha: 0, duration: .4, stagger: .06 });
-    else hero.from(".hero .eyebrow", { autoAlpha: 0, y: 12, duration: .7 }, .15)
-      .from(".hero h1 .w", { autoAlpha: 0, y: 46, filter: "blur(14px)", duration: 1.1, stagger: .16 }, .25)
-      .from(".hero-text > p", { autoAlpha: 0, y: 18, filter: "blur(6px)", duration: .8 }, .7)
-      .from(".hero .actions .btn", { autoAlpha: 0, y: 16, duration: .7, stagger: .08 }, .85);
+    if (reduce) hero.from(".hero-text > *", { opacity: 0, duration: .4, stagger: .06 });
+    else hero.from(".hero .eyebrow", { opacity: 0, y: 12, duration: .7 }, .15)
+      .from(".hero h1 .w", { opacity: 0, y: 46, filter: "blur(14px)", duration: 1.1, stagger: .16 }, .25)
+      .from(".hero-text > p", { opacity: 0, y: 18, filter: "blur(6px)", duration: .8 }, .7)
+      .from(".hero .actions .btn", { opacity: 0, y: 16, duration: .7, stagger: .08 }, .85);
     replay(".hero", hero, "top 95%", "bottom 30%");
 
     // ---------- العناوين: تنكشف من اليمين لليسار مثل اتجاه القراءة ----------
     $$(".sec-h").forEach((h) => {
-      const t = TL().from(h, { clipPath: reduce ? "inset(0 0 0 0%)" : "inset(0 0 0 100%)", autoAlpha: reduce ? 0 : 1, y: Y(10), duration: reduce ? .4 : .9 });
+      const t = TL().from(h, { clipPath: reduce ? "inset(0 0 0 0%)" : "inset(0 0 0 100%)", opacity: reduce ? 0 : 1, y: Y(10), duration: reduce ? .4 : .9 });
       const p = h.nextElementSibling;
-      if (p && p.classList.contains("sec-p")) t.from(p, { autoAlpha: 0, y: Y(12), duration: .7 }, .15);
+      if (p && p.classList.contains("sec-p")) t.from(p, { opacity: 0, y: Y(12), duration: .7 }, .15);
       replay(h, t, "top 90%", "bottom 8%");
     });
 
     // ---------- القوائم: البطاقات تطلع وحدة ورا الثانية ----------
     [[".try", ".try > .tilt"], [".feats", ".feats > .tilt"], [".stack", ".stack > .tilt"], [".steps", ".steps li"]].forEach(([box, items]) => {
       if (!$(box)) return;
-      replay(box, TL().fromTo(items, { autoAlpha: 0, y: Y(28), rotationX: reduce ? 0 : -8, transformOrigin: "50% 0%" },
-        { autoAlpha: 1, y: 0, rotationX: 0, duration: .8, stagger: { each: .08, amount: .4 } }), "top 90%", "bottom 10%");
+      replay(box, TL().fromTo(items, { opacity: 0, y: Y(28), rotationX: reduce ? 0 : -8, transformOrigin: "50% 0%" },
+        { opacity: 1, y: 0, rotationX: 0, duration: .8, stagger: { each: .08, amount: .4 } }), "top 90%", "bottom 10%");
     });
-    replay(".codes", TL().from(".codes figure", { autoAlpha: 0, scale: reduce ? 1 : .9, duration: .7, ease: "back.out(1.4)", stagger: .12 }));
-    $$(".dl-row, .tips").forEach((el) => replay(el, TL().from(el.children, { autoAlpha: 0, y: Y(14), duration: .6, stagger: .08 }), "top 95%", "bottom 5%"));
+    replay(".codes", TL().from(".codes figure", { opacity: 0, scale: reduce ? 1 : .9, duration: .7, ease: "back.out(1.4)", stagger: .12 }));
+    $$(".dl-row, .tips").forEach((el) => replay(el, TL().from(el.children, { opacity: 0, y: Y(14), duration: .6, stagger: .08 }), "top 95%", "bottom 5%"));
 
     // الكوب: الألوان تنصبّ طبقة فوق طبقة من تحت
     const pour = TL();
-    if (reduce) pour.from(".cup-stage > *", { autoAlpha: 0, duration: .4 });
-    else pour.from(".cup, .saucer", { autoAlpha: 0, y: 24, duration: .7 })
+    if (reduce) pour.from(".cup-stage > *", { opacity: 0, duration: .4 });
+    else pour.from(".cup, .saucer", { opacity: 0, y: 24, duration: .7 })
       .from(".cup .layer", { scaleY: 0, duration: .7, stagger: { each: .2, from: "end" }, ease: "power3.out" }, "-=.3")
-      .from(".drop", { autoAlpha: 0, scale: 0, rotation: -120, duration: .7, ease: "back.out(2)", clearProps: "transform" }, "-=.2")
-      .from(".swatch-panel", { autoAlpha: 0, y: 30, duration: .8 }, .2);
+      .from(".drop", { opacity: 0, scale: 0, rotation: -120, duration: .7, ease: "back.out(2)", clearProps: "transform" }, "-=.2")
+      .from(".swatch-panel", { opacity: 0, y: 30, duration: .8 }, .2);
     replay(".ident", pour, "top 85%", "bottom 15%");
-    const type = TL().from(".type-card", { autoAlpha: 0, y: Y(30), duration: .8 });
-    if (!reduce) type.from(".abc span", { autoAlpha: 0, y: 14, duration: .5, ease: "back.out(2)", stagger: { each: .025 } }, .3);
+    const type = TL().from(".type-card", { opacity: 0, y: Y(30), duration: .8 });
+    if (!reduce) type.from(".abc span", { opacity: 0, y: 14, duration: .5, ease: "back.out(2)", stagger: { each: .025 } }, .3);
     replay(".type-card", type);
 
     // مراحل العمل: الخط يتعبّى مع النزول، وكل مرحلة تنور لما توصلها، والبطاقات تجي من جنب الخط
@@ -319,15 +324,15 @@
         ScrollTrigger.create({ trigger: st, start: "top 62%", end: "bottom top", onToggle: (t) => st.classList.toggle("lit", t.isActive || t.progress > 0) ,
           onLeaveBack: () => st.classList.remove("lit"), onEnter: () => st.classList.add("lit"), onEnterBack: () => st.classList.add("lit") });
         const card = st.lastElementChild, wide = innerWidth > 860, side = wide ? (i % 2 ? -1 : 1) : 0;
-        replay(st, TL().from(st.querySelector(".pr-node"), { scale: reduce ? 1 : .4, autoAlpha: 0, duration: .5, ease: "back.out(2)" })
-          .from(card, { autoAlpha: 0, x: reduce ? 0 : side * 40, y: reduce || side ? 0 : 24, duration: .8 }, .1), "top 85%", "bottom 15%");
+        replay(st, TL().from(st.querySelector(".pr-node"), { scale: reduce ? 1 : .4, opacity: 0, duration: .5, ease: "back.out(2)" })
+          .from(card, { opacity: 0, x: reduce ? 0 : side * 40, y: reduce || side ? 0 : 24, duration: .8 }, .1), "top 85%", "bottom 15%");
       });
     }
-    replay(".code-box", TL().from(".code-box", { autoAlpha: 0, y: Y(30), duration: .8 }));
-    const about = TL().from(".credit .card", { autoAlpha: 0, scale: reduce ? 1 : .96, duration: .8 })
+    replay(".code-box", TL().from(".code-box", { opacity: 0, y: Y(30), duration: .8 }));
+    const about = TL().from(".credit .card", { opacity: 0, scale: reduce ? 1 : .96, duration: .8 })
       .from(".author .rule", { scaleX: 0, duration: reduce ? .3 : 1.1 }, .3)
-      .from(".author > span", { autoAlpha: 0, y: Y(8), duration: .5 }, .8)
-      .from(".author b .w", { autoAlpha: 0, y: Y(18), filter: reduce ? "none" : "blur(8px)", duration: .8, stagger: .14 }, 1);
+      .from(".author > span", { opacity: 0, y: Y(8), duration: .5 }, .8)
+      .from(".author b .w", { opacity: 0, y: Y(18), filter: reduce ? "none" : "blur(8px)", duration: .8, stagger: .14 }, 1);
     replay(".credit", about, "top 85%", "bottom 15%");
 
     // ---------- الأرقام: تعدّ من الصفر كل مرة (والتكلفة تنزل من ٩٩٩ لين ٠) ----------
@@ -414,8 +419,8 @@
       const code = $("#code-view");
       code.innerHTML = code.innerHTML.split("\n").map((l) => `<span class="ln">${l}</span>`).join("");
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      gsap.fromTo("#code-desc", { autoAlpha: 0 }, { autoAlpha: 1, duration: .35 });
-      gsap.fromTo($$("#code-view .ln"), { autoAlpha: 0, x: reduce ? 0 : -10 }, { autoAlpha: 1, x: 0, duration: .35, ease: "power2.out", stagger: { amount: reduce ? 0 : .45 } });
+      gsap.fromTo("#code-desc", { opacity: 0 }, { opacity: 1, duration: .35 });
+      gsap.fromTo($$("#code-view .ln"), { opacity: 0, x: reduce ? 0 : -10 }, { opacity: 1, x: 0, duration: .35, ease: "power2.out", stagger: { amount: reduce ? 0 : .45 } });
     };
     // مؤشر برتقالي يتزحلق للتبويب المختار
     const tabs = $("#code-tabs"), ind = document.createElement("i");
