@@ -11,12 +11,15 @@
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   // ---------- البطاقات: نلف محتواها في طبقة داخلية عشان تميل هي، والبطاقة نفسها ثابتة تحت الماوس ----------
-  $$(".try .card, .feat").forEach((el) => {
+  const TILT = [[".try .card, .feat", 14, 12], [".stack > .st", 12, 10], [".swatch-panel", 5, 4], [".type-card", 3, 3], [".code-box", 3, 2.5], [".credit .card", 8, 7]];
+  TILT.forEach(([sel, ax, ay]) => $$(sel).forEach((el) => {
     const inner = document.createElement("div");
     inner.className = el.className + " tilt-in";
     while (el.firstChild) inner.appendChild(el.firstChild);
-    el.className = "tilt"; el.appendChild(inner);
-  });
+    el.className = "tilt"; el.dataset.ax = ax; el.dataset.ay = ay; el.appendChild(inner);
+  }));
+  // اسمك: كل كلمة لحالها عشان تطلع وحدة ورا الثانية
+  $$(".author b").forEach((b) => { b.innerHTML = b.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" "); });
   // الأزرار: المحتوى يتحرك (المغناطيس)، والزر ثابت
   $$(".btn").forEach((b) => { const m = document.createElement("span"); m.className = "mag"; while (b.firstChild) m.appendChild(b.firstChild); b.appendChild(m); });
 
@@ -67,6 +70,10 @@
       onEnter: () => gsap.from(".abc span", { autoAlpha: 0, y: 14, duration: .5, ease: "back.out(2)", stagger: { each: .025 } }) });
 
     gsap.from(".code-box", { autoAlpha: 0, y: reduce ? 0 : 30, duration: .8, ease: EASE, scrollTrigger: { trigger: ".code-box", start: "top 88%", once: true } });
+    const au = gsap.timeline({ scrollTrigger: { trigger: ".author", start: "top 88%", once: true }, defaults: { ease: EASE } });
+    au.from(".author .rule", { scaleX: 0, duration: reduce ? .3 : 1.1 })
+      .from(".author > span", { autoAlpha: 0, y: reduce ? 0 : 8, duration: .5 }, "-=.6")
+      .from(".author b .w", { autoAlpha: 0, y: reduce ? 0 : 18, filter: reduce ? "none" : "blur(8px)", duration: .8, stagger: .14 }, "-=.3");
     gsap.from(".credit .card", { autoAlpha: 0, scale: reduce ? 1 : .96, duration: .8, ease: EASE, scrollTrigger: { trigger: ".credit", start: "top 85%", once: true } });
 
     // ---------- الأرقام: تعدّ من الصفر (والتكلفة تنزل من ٩٩٩ لين ٠) ----------
@@ -85,7 +92,8 @@
         const rx = gsap.quickTo(inner, "rotationX", { duration: .6, ease: "power3" }), ry = gsap.quickTo(inner, "rotationY", { duration: .6, ease: "power3" });
         card.addEventListener("pointermove", (e) => {
           const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-          ry((px - .5) * 14); rx((.5 - py) * 12);
+          if (card.contains(document.activeElement) && document.activeElement.isContentEditable) { rx(0); ry(0); return; }   // وقت الكتابة في الخط ما تميل
+          ry((px - .5) * +card.dataset.ax); rx((.5 - py) * +card.dataset.ay);
           inner.style.setProperty("--mx", px * 100 + "%"); inner.style.setProperty("--my", py * 100 + "%");
         });
         card.addEventListener("pointerleave", () => { rx(0); ry(0); });
@@ -96,6 +104,15 @@
         b.addEventListener("pointermove", (e) => { const r = b.getBoundingClientRect(); mx((e.clientX - r.left - r.width / 2) * .22); my((e.clientY - r.top - r.height / 2) * .3); });
         b.addEventListener("pointerleave", () => { mx(0); my(0); });
       });
+      // الكوب يلف شوي مع الماوس
+      const cup = $(".cup-stage");
+      if (cup) {
+        gsap.set(cup, { transformPerspective:900 });
+        const cy = gsap.quickTo(cup, "rotationY", { duration:.9, ease:"power3" }), cx = gsap.quickTo(cup, "rotationX", { duration:.9, ease:"power3" });
+        const cl = gsap.utils.clamp(-.5, .5);
+        $(".ident").addEventListener("pointermove", (e) => { const r = cup.getBoundingClientRect(); cy(cl((e.clientX - r.left) / r.width - .5) * 22); cx(cl(.5 - (e.clientY - r.top) / r.height) * 10); });
+        $(".ident").addEventListener("pointerleave", () => { cy(0); cx(0); });
+      }
       // الخلفية تتحرك شوي مع الماوس (عمق)
       const hx = gsap.quickTo(".hero-bg", "x", { duration: 1.2, ease: "power2" }), hy = gsap.quickTo(".hero-bg", "y", { duration: 1.2, ease: "power2" });
       $(".hero").addEventListener("pointermove", (e) => { hx((e.clientX / innerWidth - .5) * -24); hy((e.clientY / innerHeight - .5) * -16); });
@@ -115,9 +132,17 @@
       gsap.fromTo("#code-desc", { autoAlpha: 0 }, { autoAlpha: 1, duration: .35 });
       gsap.fromTo($$("#code-view .ln"), { autoAlpha: 0, x: reduce ? 0 : -10 }, { autoAlpha: 1, x: 0, duration: .35, ease: "power2.out", stagger: { amount: reduce ? 0 : .45 } });
     };
+    // مؤشر برتقالي يتزحلق للتبويب المختار
+    const tabs = $("#code-tabs"), ind = document.createElement("i");
+    ind.className = "tab-ind"; tabs.prepend(ind); tabs.classList.add("has-ind");
+    const moveInd = (instant) => { const b = tabs.querySelector('button[aria-selected="true"]'); if (!b) return;
+      gsap.to(ind, { x: b.offsetLeft, y: b.offsetTop, width: b.offsetWidth, duration: instant || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : .5, ease: "expo.out" }); };
+    const show2 = window.show;
+    window.show = function (i) { show2(i); moveInd(); };
+    addEventListener("resize", () => moveInd(true));
     // نعيد ربط التبويبات بالنسخة الجديدة
     $$("#code-tabs button").forEach((b, k) => { b.onclick = () => window.show(k); });
-    window.show(0);
+    window.show(0); moveInd(true);
   }
 
   // ---------- مؤشر الماوس: حبّة قهوة وحلقة ----------
