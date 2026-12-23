@@ -42,7 +42,7 @@
   .btn svg { width:20px; height:20px; }
 
   /* الأعلى */
-  header { position:sticky; top:0; z-index:5; background:rgba(27,18,13,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  header { position:sticky; top:0; z-index:5; background:#1b120d; border-bottom:1px solid var(--line); }
   header .wrap { display:flex; align-items:center; justify-content:space-between; height:64px; gap:16px; }
   .h-actions { display:flex; align-items:center; gap:10px; }
   .snd-btn { width:44px; height:44px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:var(--cream); display:grid; place-items:center; cursor:pointer; transition:background .2s, border-color .2s, color .2s; }
@@ -63,7 +63,7 @@
 
   /* البداية */
   .hero { position:relative; overflow:hidden; }
-  .hero-bg { position:absolute; inset:-30px; background:url(assets/table.jpg) center/cover; filter:blur(3px) brightness(.55); transform:scale(1.05); }
+  .hero-bg { position:absolute; inset:-30px; background:url(assets/table-hero.jpg) center/cover;   /* الضباب والتعتيم محفوظين في الصورة نفسها */ transform:scale(1.05); }
   .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(to top, var(--dark) 4%, rgba(27,18,13,.35) 60%, rgba(27,18,13,.6)); }
   .hero .wrap { position:relative; z-index:1; }
   .hero h1 { margin:10px 0 12px; font-size:clamp(44px, 8vw, 84px); line-height:1.1; font-weight:700; }
@@ -159,7 +159,7 @@
   .beans .bn { position:absolute; left:var(--x); top:var(--y); display:block; }
   .beans svg { display:block; width:var(--s); height:var(--s); opacity:var(--o); color:var(--c, #F0A53C);
     animation:bob var(--d) ease-in-out var(--dl) infinite alternate; will-change:transform; }
-  .beans.paused svg { animation-play-state:paused; }
+  .beans.paused { visibility:hidden; } .beans.paused svg { animation-play-state:paused; }
   @keyframes bob { from { transform:translateY(calc(var(--a) * -1)) rotate(calc(var(--r) * -1)); } to { transform:translateY(var(--a)) rotate(var(--r)); } }
   .has-beans { position:relative; } .has-beans > .wrap { position:relative; z-index:1; }
   @media (max-width: 700px) { .beans .bn:nth-child(2n) { display:none; } }
@@ -170,10 +170,11 @@
   .j-track { stroke:rgba(246,238,226,.12); }
   .j-fill { stroke:var(--amber); opacity:.8; }
   .j-rail-fill { clip-path:inset(0 -6px calc((1 - var(--p)) * 100%) -6px); }   /* الخط البرتقالي ينكشف لين مكان الحبّة بالضبط */
-  .j-dot { all:unset; position:absolute; left:-4px; top:calc(var(--p) * 100%); width:38px; height:38px; margin-top:-19px; border-radius:50%; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
+  .j-dot { all:unset; position:absolute; left:-4px; top:0; transform:translateY(calc(var(--p) * var(--h, 0px))); width:38px; height:38px; margin-top:-19px; border-radius:50%; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
     background:rgba(27,18,13,.88); box-shadow:0 0 0 1.5px rgba(240,165,60,.55), 0 8px 22px -8px rgba(0,0,0,.6); }
   .j-ic { width:24px; height:24px; overflow:visible; }
-  .j-ic .st { animation:jsteam 2.4s ease-in-out infinite; }
+  .j-ic .st { animation:jsteam 2.4s ease-in-out infinite paused; }
+  .journey.hot .j-ic .st { animation-play-state:running; }
   @keyframes jsteam { 0%, 100% { transform:translateY(0); opacity:.85; } 50% { transform:translateY(-1.5px); opacity:.45; } }
   .j-label { position:absolute; left:46px; top:50%; transform:translate(-6px, -50%); white-space:nowrap; font-size:13px; font-weight:600; color:var(--cream);
     background:rgba(27,18,13,.9); border:1px solid rgba(240,165,60,.4); padding:5px 11px; border-radius:99px; opacity:0; transition:opacity .35s, transform .45s cubic-bezier(.16,1,.3,1); }
@@ -341,23 +342,23 @@
   /* ============ الحركة والتفاعل ============ */
   .hero-bg { will-change:transform; }
   .hero h1 .w { display:inline-block; }
-  .steam { position:absolute; z-index:1; width:140px; height:190px; right:max(20px, calc((100% - 1120px) / 2 - 10px)); top:40px; fill:none; stroke:var(--cream); stroke-width:6; stroke-linecap:round; opacity:.5; filter:blur(5px); pointer-events:none; }
-  .steam path { opacity:0; animation:steam 4.2s ease-in-out infinite; }
-  .steam path:nth-child(2) { animation-delay:1.4s; } .steam path:nth-child(3) { animation-delay:2.8s; }
-  .steam.paused path { animation-play-state:paused; }
+  .steam { position:absolute; z-index:1; width:140px; height:190px; right:max(20px, calc((100% - 1120px) / 2 - 10px)); top:40px; fill:none; stroke:var(--cream); stroke-width:6; stroke-linecap:round; opacity:.5; pointer-events:none; }
+  .steam i { position:absolute; inset:0; opacity:0; animation:steam 4.2s ease-in-out infinite; will-change:transform, opacity; }   /* الضباب ثابت داخل كل خيط، والحركة على كرت الشاشة */
+  .steam svg { display:block; width:100%; height:100%; overflow:visible; filter:blur(5px); }
+  .steam i:nth-child(2) { animation-delay:1.4s; } .steam i:nth-child(3) { animation-delay:2.8s; }
+  .steam.paused { visibility:hidden; } .steam.paused i { animation-play-state:paused; }
   @keyframes steam { 0% { opacity:0; transform:translateY(30px) scaleY(.8); } 30% { opacity:.55; } 100% { opacity:0; transform:translateY(-40px) scaleY(1.15); } }
 
   /* البطاقات تميل مع الماوس، ونور برتقالي يمشي معه */
   .tilt { perspective:900px; }
-  .tilt > .tilt-in { height:100%; position:relative; overflow:hidden; transform-style:preserve-3d; will-change:transform; transition:border-color .25s, box-shadow .25s; }
+  .tilt > .tilt-in { height:100%; position:relative; overflow:hidden; transition:border-color .25s, box-shadow .25s; }
   .tilt > .tilt-in::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s; border-radius:inherit;
     background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(240,165,60,.16), transparent 60%); }
   .tilt:hover > .tilt-in { border-color:rgba(240,165,60,.45); box-shadow:0 24px 50px -20px rgba(0,0,0,.6); }
   .tilt:hover > .tilt-in::after { opacity:1; }
   .gyro .tilt > .tilt-in::after { opacity:.8; }
   .feat .ic { transition:background .25s, color .25s, transform .35s cubic-bezier(.16,1,.3,1); }
-  .tilt:hover .feat .ic { background:var(--amber); color:var(--dark); transform:translateZ(30px) rotate(-6deg); }
-  .feat h3, .feat p { transform:translateZ(14px); }
+  .tilt:hover .feat .ic { background:var(--amber); color:var(--dark); transform:rotate(-6deg); }
 
   .btn .mag { display:inline-flex; align-items:center; gap:10px; pointer-events:none; }
   .nums b { font-variant-numeric:tabular-nums; }
@@ -411,7 +412,7 @@
 
 <div class="hero" id="main" tabindex="-1">
   <div class="hero-bg" aria-hidden="true"></div>
-  <svg class="steam" viewBox="0 0 120 160" aria-hidden="true"><path d="M30 150c-14-22 14-34 0-58s12-36 2-60"/><path d="M60 150c-14-22 14-34 0-58s12-36 2-60"/><path d="M90 150c-14-22 14-34 0-58s12-36 2-60"/></svg>
+  <div class="steam" aria-hidden="true"><i><svg viewBox="0 0 120 160"><path d="M30 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i><i><svg viewBox="0 0 120 160"><path d="M60 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i><i><svg viewBox="0 0 120 160"><path d="M90 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i></div>
   <div class="wrap">
     <div class="hero-text">
     <div class="eyebrow"><i></i>تجربة واقع معزز</div>
@@ -482,7 +483,7 @@
     <p class="sec-p">ألوان من كوب القهوة. اضغط على أي طبقة.</p>
     <div class="ident">
       <div class="cup-stage">
-        <svg class="steam cup-steam" viewBox="0 0 120 160" aria-hidden="true"><path d="M30 150c-14-22 14-34 0-58s12-36 2-60"/><path d="M60 150c-14-22 14-34 0-58s12-36 2-60"/><path d="M90 150c-14-22 14-34 0-58s12-36 2-60"/></svg>
+        <div class="steam cup-steam" aria-hidden="true"><i><svg viewBox="0 0 120 160"><path d="M30 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i><i><svg viewBox="0 0 120 160"><path d="M60 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i><i><svg viewBox="0 0 120 160"><path d="M90 150c-14-22 14-34 0-58s12-36 2-60"/></svg></i></div>
         <div class="cup" role="listbox" aria-label="ألوان التجربة">
           <button class="layer" role="option" data-k="0" style="--c:#F6EEE2;flex:1.1"><span>الكريمي</span></button>
           <button class="layer" role="option" data-k="1" style="--c:#F0A53C;flex:.9"><span>الكهرماني</span></button>
@@ -826,7 +827,7 @@ show(0);
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
 <script src="identity.js?v=202612231912"></script>
-<script type="module" src="hero3d.js?v=202612231556"></script>
-<script src="motion.js?v=202612232128"></script>
+<script type="module" src="hero3d.js?v=202612232145"></script>
+<script src="motion.js?v=202612232145"></script>
 </body>
 </html>

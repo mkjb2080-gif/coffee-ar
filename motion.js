@@ -24,6 +24,8 @@
   $$(".btn").forEach((b) => { const m = document.createElement("span"); m.className = "mag"; while (b.firstChild) m.appendChild(b.firstChild); b.appendChild(m); });
 
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // التمرير ممكن ينادي أكثر من مرة في الإطار الواحد: نجمعها في مرة وحدة
+  const perFrame = (fn) => { let id = 0; return () => { if (!id) id = requestAnimationFrame(() => { id = 0; fn(); }); }; };
 
   // ---------- الأصوات: هادية، مقفلة من البداية، وتشتغل بس مع اللي تسويه ----------
   const SND = (() => {
@@ -100,12 +102,12 @@
   // التمرير: الحبوب تتأخر شوي وتميل كأنها طافية، كل وحدة حسب عمقها، وترجع مكانها لما توقف
   if (!REDUCE) {
     let lastY = scrollY, lastT = performance.now(), stop = 0;
-    addEventListener("scroll", () => {
+    addEventListener("scroll", perFrame(() => {
       const now = performance.now(), vel = (scrollY - lastY) / Math.max(8, now - lastT) * 16; lastY = scrollY; lastT = now;
       beanSets.forEach((set) => { if (!set.on) return; set.beans.forEach((b) => {
         b.sy = gsap.utils.clamp(-55, 55, vel * b.depth * 2.2); b.r(gsap.utils.clamp(-28, 28, vel * b.depth * 1.1)); place(b); }); });
       clearTimeout(stop); stop = setTimeout(() => beanSets.forEach((set) => set.beans.forEach((b) => { b.sy = 0; b.r(0); place(b); })), 140);
-    }, { passive: true });
+    }), { passive: true });
   }
 
   // ---------- أمواج الحليب: سطح سائل يتموج في مكانه، ويتحرك أكثر مع الماوس ----------
@@ -113,7 +115,7 @@
   const waves = $$("svg.wave").map((svg) => {
     svg.querySelectorAll("animate").forEach((a) => a.remove());
     const paths = [...svg.querySelectorAll("path")], N = 44;
-    const layers = paths.map((p, li) => ({ p, base: li ? 46 : 32, amp: li ? [5, 3.5] : [7, 4.5], ph: li ? [1.3, 4.1] : [0, 2.2], w: li ? [1.1, .7] : [.8, .55], h: new Float32Array(N + 1), v: new Float32Array(N + 1), gain: li ? 1 : .6 }));
+    const layers = paths.map((p, li) => ({ p, base: li ? 46 : 32, amp: li ? [5, 3.5] : [7, 4.5], ph: li ? [1.3, 4.1] : [0, 2.2], w: li ? [1.1, .7] : [.8, .55], h: new Float32Array(N + 1), o: new Float32Array(N + 1), v: new Float32Array(N + 1), gain: li ? 1 : .6 }));
     return { svg, layers, N, on: false, top: svg.classList.contains("wave-top") };
   });
   const tech = $("#tech");
@@ -126,7 +128,7 @@
       // موجتين واقفتين: تطلع وتنزل في مكانها (ما تمشي)
       const idle = L.amp[0] * Math.sin(u * Math.PI * 3 + L.ph[0]) * Math.sin(wt * L.w[0]) + L.amp[1] * Math.sin(u * Math.PI * 5 + L.ph[1]) * Math.sin(wt * L.w[1] + 1.7);
       const lean = (W.top ? -1 : 1) * (u - .5) * tilt * (L.gain === 1 ? 1 : .75);   // الحليب يميل مع الجوال
-      pts.push([x, L.base + idle * (1 + hover * .5) + L.h[i] + lean]);
+      pts.push([x, L.base + idle * (1 + hover * .5) + L.o[i] + (L.h[i] - L.o[i]) * acc / STEP + lean]);
     }
     let d = `M0,${pts[0][1].toFixed(1)}`;
     for (let i = 0; i < pts.length - 1; i++) {                          // منحنى ناعم يمر بكل النقاط
@@ -149,6 +151,7 @@
       W.layers.forEach((L) => {
         if (Math.abs(sv) > 2) for (let i = 0; i <= W.N; i++) L.v[i] += Math.sin(i / W.N * Math.PI * 4 + wt * 1.5) * sv * .008 * L.gain;
         for (let k = 0; k < n; k++) {
+          L.o.set(L.h);                                                // الوضع السابق: نرسم بينه وبين الجديد عشان تطلع الحركة ناعمة
           for (let it = 0; it < 2; it++) for (let i = 0; i <= W.N; i++) {
             const l = L.h[i - 1] ?? L.h[i], r = L.h[i + 1] ?? L.h[i];
             L.v[i] += (l + r - 2 * L.h[i]) * .28 - L.h[i] * .03 - L.v[i] * .045;
@@ -162,13 +165,14 @@
   };
   if (!REDUCE && waves.length) {
     waves.forEach((W) => visible(W.svg, (on) => { W.on = on;
-      if (on) W.layers.forEach((L) => { L.h.fill(0); L.v.fill(0); });     // ترجع للشاشة: تبدأ هادية
+      if (on) W.layers.forEach((L) => { L.h.fill(0); L.o.fill(0); L.v.fill(0); });     // ترجع للشاشة: تبدأ هادية
       if (on && !wRaf) { lastT = 0; acc = 0; lastScroll = scrollY; wRaf = requestAnimationFrame(stepWaves); } }));
     // الماوس قريب من الحليب: يدفع السطح عند مكانه، وكل ما كان أسرع كانت التموجة أكبر
     let px = null, py = null;
     addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
       const vx = px === null ? 0 : e.clientX - px, vy = py === null ? 0 : e.clientY - py; px = e.clientX; py = e.clientY;
+      if (!waves.some((W) => W.on)) return;
       const tr = tech.getBoundingClientRect(); hoverT = e.clientY > tr.top - 90 && e.clientY < tr.bottom + 90 ? 1 : 0;
       waves.forEach((W) => {
         if (!W.on) return; const r = W.svg.getBoundingClientRect();
@@ -212,7 +216,7 @@
   if (logo) {
     logo.classList.add("cupfill"); logo.innerHTML = `<span>${logo.textContent}</span><i class="lf" aria-hidden="true"><span>${logo.textContent}</span></i>`;
     const setFill = () => { const max = document.documentElement.scrollHeight - innerHeight; logo.style.setProperty("--p", (.22 + .78 * Math.min(1, Math.max(0, scrollY / (max || 1)))).toFixed(3)); };
-    setFill(); addEventListener("scroll", setFill, { passive: true }); addEventListener("resize", setFill);
+    setFill(); addEventListener("scroll", perFrame(setFill), { passive: true }); addEventListener("resize", setFill);
   }
 
   // ---------- رحلة «من الحبّة للكوب»: حبّة تمشي معك وتتحول مع كل قسم ----------
@@ -234,25 +238,28 @@
     document.body.appendChild(el);
     const dot = el.querySelector(".j-dot"), label = el.querySelector(".j-label"), groups = Object.fromEntries(kinds.map((k) => [k, el.querySelector(`[data-k="${k}"]`)]));
     gsap.set(Object.values(groups), { autoAlpha: 0, scale: .3, transformOrigin: "50% 50%" });
-    let cur = -1, hideT = 0, shown = null;
+    let cur = -1, hideT = 0, shown = null, railH = -1;
     const show = (i) => {
       const [, k, name] = STAGES[i];
       if (k !== shown) {
         if (shown) gsap.to(groups[shown], { autoAlpha: 0, scale: .3, rotation: -50, duration: REDUCE ? 0 : .35, ease: "power2.in" });
         gsap.fromTo(groups[k], { autoAlpha: 0, scale: .3, rotation: 50 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: REDUCE ? 0 : .7, ease: "back.out(2)", delay: shown && !REDUCE ? .2 : 0 });
-        shown = k;
+        shown = k; el.classList.toggle("hot", k === "steam");
       }
       label.textContent = name; el.classList.add("talk"); clearTimeout(hideT);
       hideT = setTimeout(() => el.classList.remove("talk"), 1800);
     };
+    const secs = STAGES.map(([s]) => $(s));
     const update = () => {
+      // نقرأ الأماكن أول، وبعدين نكتب: عشان المتصفح ما يعيد حساب الصفحة مرتين
       const max = document.documentElement.scrollHeight - innerHeight, p = Math.min(1, Math.max(0, scrollY / (max || 1)));
+      let i = 0; secs.forEach((el, k) => { if (el.getBoundingClientRect().top < innerHeight * .55) i = k; });
+      const h = el.clientHeight; if (h !== railH) { railH = h; el.style.setProperty("--h", h + "px"); }
       el.style.setProperty("--p", p.toFixed(4));
       if (shown === "bean" && !REDUCE) gsap.set(groups.bean, { rotation: p * 900 });      // الحبّة تدور وأنت تنزل
-      let i = 0; STAGES.forEach(([s], k) => { if ($(s).getBoundingClientRect().top < innerHeight * .55) i = k; });
       if (i !== cur) { const first = cur === -1; cur = i; show(i); if (first) { clearTimeout(hideT); el.classList.remove("talk"); } else SND.stage(i); }
     };
-    addEventListener("scroll", update, { passive: true }); addEventListener("resize", update); update();
+    addEventListener("scroll", perFrame(update), { passive: true }); addEventListener("resize", update); update();
     // ضغطة على الحبّة: تروح للقسم اللي بعده
     dot.addEventListener("click", () => { const n = STAGES[Math.min(STAGES.length - 1, cur + 1)]; const t = $(n[0]); if (t) t.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth" }); });
   })();
@@ -280,8 +287,7 @@
     if (!reduce) {
       gsap.from(".hero-bg", { scale: 1.18, duration: 2.2, ease: "power2.out" });
       gsap.from(".steam", { opacity: 0, duration: 1.5, delay: 1 });
-      ScrollTrigger.create({ trigger: ".hero", start: "top top", end: "bottom top",
-        onToggle: (st) => $(".hero .steam").classList.toggle("paused", !st.isActive) });
+      $$(".steam").forEach((st) => visible(st, (on) => st.classList.toggle("paused", !on)));   // البخار يشتغل بس وهو ظاهر
     }
     const hero = TL();
     if (reduce) hero.from(".hero-text > *", { opacity: 0, duration: .4, stagger: .06 });

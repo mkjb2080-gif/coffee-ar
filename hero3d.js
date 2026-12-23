@@ -14,7 +14,7 @@ if (box) {
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: STATIC });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, FINE ? 2 : 1.5));
+  let ratio = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(ratio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   box.appendChild(renderer.domElement);
@@ -42,6 +42,7 @@ if (box) {
 
   if (FINE) {
     addEventListener("pointermove", (e) => {
+      if (!on && !dragging) return;
       const r = box.getBoundingClientRect();
       if (dragging) { const dx = e.clientX - lastX; lastX = e.clientX; velY = dx * .012; rotY += dx * .012; moved += Math.abs(dx); return; }
       const inHero = e.clientY < r.bottom + 120;
@@ -62,9 +63,17 @@ if (box) {
   }
 
   let on = false, raf = 0, last = performance.now(), t = 0;
-  const minGap = FINE ? 0 : 1000 / 30 - 2;                                     // الجوال: ٣٠ إطار بالثانية تكفي
+  const minGap = FINE ? 12 : 1000 / 30 - 2;                                    // الجوال: ٣٠ إطار بالثانية تكفي، والشاشات السريعة (١٢٠ فأكثر) نصفها
+  // جهاز بطيء؟ ننزّل دقة المجسم شوي شوي لين تصير الحركة ناعمة
+  let slow = 0, seen = 0;
+  const adapt = (gap) => {
+    if (++seen < 30 || gap > 400) return;                                       // أول الفتح والرجوع للصفحة ما نحسبها
+    slow = gap > (FINE ? 24 : 45) ? slow + 1 : Math.max(0, slow - .5);
+    if (slow > 12 && ratio > .75) { ratio = Math.max(.75, ratio * .75); renderer.setPixelRatio(ratio); resize(); slow = 0; seen = 0; }
+  };
   const frame = (now) => {
     if (now - last < minGap) { raf = on && !document.hidden ? requestAnimationFrame(frame) : 0; return; }
+    adapt(now - last);
     const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
     if (!dragging) { velY *= Math.pow(.05, dt); rotY += velY + (REDUCE ? 0 : dt * .28); }
     aimY += (aimTY - aimY) * Math.min(1, dt * 3); tiltX += (tiltTX - tiltX) * Math.min(1, dt * 3);
