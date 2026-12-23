@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="محمد خالد بوقري">
 <script type="importmap">{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }</script>
-<link rel="stylesheet" href="fonts/fonts.css?v=202612231524">
+<link rel="stylesheet" href="fonts/fonts.css?v=202612231532">
 <style>
   :root { --dark:#1B120D; --dark-2:#241812; --dark-3:#2E2018; --amber:#F0A53C; --amber-d:#D98E26; --cream:#F6EEE2; --cream-2:#EADCC6; --ink:#2A1B12; --brown:#8A5A33; --green:#3F8F5A; --line:rgba(246,238,226,.12); }
   * { box-sizing:border-box; }
@@ -135,7 +135,8 @@
   .j-rail { position:absolute; left:3px; top:0; width:24px; height:100%; overflow:visible; }
   .j-rail path { fill:none; stroke-width:1.6px; stroke-linecap:round; }
   .j-track { stroke:rgba(246,238,226,.12); }
-  .j-fill { stroke:var(--amber); stroke-dasharray:1 1; stroke-dashoffset:calc(1 - var(--p)); opacity:.75; }
+  .j-fill { stroke:var(--amber); opacity:.8; }
+  .j-rail-fill { clip-path:inset(0 -6px calc((1 - var(--p)) * 100%) -6px); }   /* الخط البرتقالي ينكشف لين مكان الحبّة بالضبط */
   .j-dot { all:unset; position:absolute; left:-4px; top:calc(var(--p) * 100%); width:38px; height:38px; margin-top:-19px; border-radius:50%; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
     background:rgba(27,18,13,.88); box-shadow:0 0 0 1.5px rgba(240,165,60,.55), 0 8px 22px -8px rgba(0,0,0,.6); }
   .j-ic { width:24px; height:24px; overflow:visible; }
@@ -656,8 +657,8 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231524"></script>
-<script type="module" src="hero3d.js?v=202612231524"></script>
-<script src="motion.js?v=202612231524"></script>
+<script src="identity.js?v=202612231532"></script>
+<script type="module" src="hero3d.js?v=202612231532"></script>
+<script src="motion.js?v=202612231532"></script>
 </body>
 </html>

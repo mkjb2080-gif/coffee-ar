@@ -182,7 +182,7 @@
     const kinds = [...new Set(STAGES.map((s) => s[1]))];
     const el = document.createElement("div"); el.className = "journey"; el.setAttribute("aria-hidden", "true");
     let rail = "M12,0"; for (let y = 0; y < 1000; y += 50) rail += ` C${y % 100 ? 6 : 18},${y + 16} ${y % 100 ? 6 : 18},${y + 34} 12,${y + 50}`;
-    el.innerHTML = `<svg class="j-rail" viewBox="0 0 24 1000" preserveAspectRatio="none"><path class="j-track" d="${rail}" pathLength="1" vector-effect="non-scaling-stroke"/><path class="j-fill" d="${rail}" pathLength="1" vector-effect="non-scaling-stroke"/></svg>
+    el.innerHTML = `<svg class="j-rail" viewBox="0 0 24 1000" preserveAspectRatio="none"><path class="j-track" d="${rail}" vector-effect="non-scaling-stroke"/></svg><svg class="j-rail j-rail-fill" viewBox="0 0 24 1000" preserveAspectRatio="none"><path class="j-fill" d="${rail}" vector-effect="non-scaling-stroke"/></svg>
       <button class="j-dot" type="button" tabindex="-1"><svg class="j-ic" viewBox="0 0 24 24">${kinds.map((k) => `<g data-k="${k}">${IC[k]}</g>`).join("")}</svg><span class="j-label"></span></button>`;
     document.body.appendChild(el);
     const dot = el.querySelector(".j-dot"), label = el.querySelector(".j-label"), groups = Object.fromEntries(kinds.map((k) => [k, el.querySelector(`[data-k="${k}"]`)]));
