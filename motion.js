@@ -11,7 +11,7 @@
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   // ---------- البطاقات: نلف محتواها في طبقة داخلية عشان تميل هي، والبطاقة نفسها ثابتة تحت الماوس ----------
-  const TILT = [[".try .card, .feat", 14, 12], [".stack > .st", 12, 10], [".swatch-panel", 5, 4], [".type-card", 3, 3], [".code-box", 3, 2.5], [".credit .card", 8, 7]];
+  const TILT = [[".try .card, .feat", 14, 12], [".stack > .st", 12, 10], [".swatch-panel", 5, 4], [".type-card", 3, 3], [".code-box", 3, 2.5], [".credit .card", 8, 7], [".pr-card", 8, 6]];
   TILT.forEach(([sel, ax, ay]) => $$(sel).forEach((el) => {
     const inner = document.createElement("div");
     inner.className = el.className + " tilt-in";
@@ -308,6 +308,21 @@
     if (!reduce) type.from(".abc span", { autoAlpha: 0, y: 14, duration: .5, ease: "back.out(2)", stagger: { each: .025 } }, .3);
     replay(".type-card", type);
 
+    // مراحل العمل: الخط يتعبّى مع النزول، وكل مرحلة تنور لما توصلها، والبطاقات تجي من جنب الخط
+    const pr = $(".pr");
+    if (pr) {
+      pr.classList.add("pr-anim");
+      ScrollTrigger.create({ trigger: pr, start: "top 70%", end: "bottom 55%", scrub: reduce ? true : .6,
+        onUpdate: (st) => pr.style.setProperty("--fill", st.progress.toFixed(3)) });
+      pr.style.setProperty("--fill", 0);
+      $$(".pr-step").forEach((st, i) => {
+        ScrollTrigger.create({ trigger: st, start: "top 62%", end: "bottom top", onToggle: (t) => st.classList.toggle("lit", t.isActive || t.progress > 0) ,
+          onLeaveBack: () => st.classList.remove("lit"), onEnter: () => st.classList.add("lit"), onEnterBack: () => st.classList.add("lit") });
+        const card = st.lastElementChild, wide = innerWidth > 860, side = wide ? (i % 2 ? -1 : 1) : 0;
+        replay(st, TL().from(st.querySelector(".pr-node"), { scale: reduce ? 1 : .4, autoAlpha: 0, duration: .5, ease: "back.out(2)" })
+          .from(card, { autoAlpha: 0, x: reduce ? 0 : side * 40, y: reduce || side ? 0 : 24, duration: .8 }, .1), "top 85%", "bottom 15%");
+      });
+    }
     replay(".code-box", TL().from(".code-box", { autoAlpha: 0, y: Y(30), duration: .8 }));
     const about = TL().from(".credit .card", { autoAlpha: 0, scale: reduce ? 1 : .96, duration: .8 })
       .from(".author .rule", { scaleX: 0, duration: reduce ? .3 : 1.1 }, .3)
