@@ -24,6 +24,44 @@
   $$(".btn").forEach((b) => { const m = document.createElement("span"); m.className = "mag"; while (b.firstChild) m.appendChild(b.firstChild); b.appendChild(m); });
 
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- الأصوات: هادية، مقفلة من البداية، وتشتغل بس مع اللي تسويه ----------
+  const SND = (() => {
+    let ctx = null, master = null, noise = null, on = localStorage.getItem("site-sound") === "on";
+    const btn = $("#snd-btn");
+    const ac = () => {
+      if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); master = ctx.createGain(); master.gain.value = .2; master.connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    };
+    const env = (g, t, a, peak, dur) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur); };
+    const tone = (f1, f2, dur, type = "sine", vol = .4, delay = 0) => {
+      const c = ac(); if (!c) return; const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .8);
+      env(g, t, .008, vol, dur); o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05);
+    };
+    const hiss = (freq, q, dur, vol, sweep) => {
+      const c = ac(); if (!c) return; const t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = noise; f.type = "bandpass"; f.frequency.setValueAtTime(freq, t); f.Q.value = q; if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + dur);
+      env(g, t, dur * .3, vol, dur); s.connect(f).connect(g).connect(master); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+    };
+    const NOTES = [523.3, 587.3, 659.3, 784, 880, 987.8, 1046.5];                 // نغمة لكل مرحلة (تكتمل وأنت تنزل)
+    let lastSlosh = 0;
+    const api = {
+      get on() { return on; },
+      drop() { if (on) { tone(1100, 340, .16, "sine", .35); tone(2200, 900, .05, "sine", .08); } },
+      stage(i) { if (on) { const n = NOTES[i % NOTES.length]; tone(n, 0, .9, "triangle", .16); tone(n * 1.5, 0, .7, "sine", .07, .09); } },
+      slosh(e) { const now = performance.now(); if (!on || now - lastSlosh < 160) return; lastSlosh = now; hiss(500 + Math.random() * 250, 1.2, .32, Math.min(.22, .04 + e * .008), 260); },
+      whoosh(up) { if (on) hiss(up ? 380 : 1400, .9, .45, .2, up ? 1600 : 360); },
+    };
+    const sync = () => { if (!btn) return; btn.setAttribute("aria-pressed", on); btn.setAttribute("aria-label", on ? "كتم الأصوات" : "تشغيل الأصوات"); btn.title = btn.getAttribute("aria-label"); };
+    btn?.addEventListener("click", (e) => { e.stopPropagation(); on = !on; localStorage.setItem("site-sound", on ? "on" : "off"); sync(); if (on) { ac(); tone(784, 0, .5, "triangle", .14); tone(1175, 0, .6, "sine", .08, .08); } });
+    sync();
+    addEventListener("pointerdown", (e) => { if (!e.target.closest?.("#snd-btn")) api.drop(); }, { passive: true });
+    addEventListener("v60-toggle", (e) => api.whoosh(e.detail));
+    return api;
+  })();
   const visible = (el, cb) => new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin:"80px" }).observe(el);
 
   // ---------- حبوب قهوة صغيرة تطفو في الأقسام البنية (على الأطراف، خفيفة) ----------
@@ -43,7 +81,7 @@
     visible(sec, (on) => { set.on = on; box.classList.toggle("paused", !on); });       // برا الشاشة توقف
     beanSets.push(set);
   };
-  sprinkle($("#try"), 10); sprinkle($("#features"), 8); sprinkle($("#identity"), 12); sprinkle($(".credit"), 8);
+  sprinkle($("#try"), 13); sprinkle($("#features"), 11); sprinkle($("#identity"), 15); sprinkle($(".credit"), 11);
   // الحبوب تبعد عن الماوس بهدوء كأنها طافية على قهوة، وترجع مكانها؛ والضغطة تبعدها أكثر (قطرة)
   const place = (b) => { b.x(b.mx); b.y(b.my + b.sy); };                // دفعة الماوس + لحاق التمرير
   const pushBeans = (set, cx, cy, R, force) => set.beans.forEach((b) => {
@@ -130,6 +168,7 @@
         if (e.clientY < r.top - 60 || e.clientY > r.bottom + 60) return;
         const c = (e.clientX - r.left) / r.width * W.N, sp = Math.min(30, Math.hypot(vx, vy)), dir = W.top ? 1 : -1;
         W.layers.forEach((L) => { for (let i = Math.max(0, Math.floor(c - 4)); i <= Math.min(W.N, Math.ceil(c + 4)); i++) L.v[i] += dir * Math.exp(-((i - c) ** 2) / 5) * sp * .06 * L.gain; });
+        if (sp > 8) SND.slosh(sp);
       });
     }, { passive: true });
 
@@ -155,6 +194,7 @@
         if (t.clientY < r.top - 70 || t.clientY > r.bottom + 70) return;
         const c = (t.clientX - r.left) / r.width * W.N, sp = Math.min(30, Math.hypot(vx, vy)), dir = W.top ? 1 : -1;
         W.layers.forEach((L) => { for (let i = Math.max(0, Math.floor(c - 4)); i <= Math.min(W.N, Math.ceil(c + 4)); i++) L.v[i] += dir * Math.exp(-((i - c) ** 2) / 5) * sp * .08 * L.gain; });
+        if (sp > 8) SND.slosh(sp);
       });
     }, { passive: true });
     addEventListener("touchend", () => { tx = ty = null; }, { passive: true });
@@ -203,7 +243,7 @@
       el.style.setProperty("--p", p.toFixed(4));
       if (shown === "bean" && !REDUCE) gsap.set(groups.bean, { rotation: p * 900 });      // الحبّة تدور وأنت تنزل
       let i = 0; STAGES.forEach(([s], k) => { if ($(s).getBoundingClientRect().top < innerHeight * .55) i = k; });
-      if (i !== cur) { const first = cur === -1; cur = i; show(i); if (first) { clearTimeout(hideT); el.classList.remove("talk"); } }
+      if (i !== cur) { const first = cur === -1; cur = i; show(i); if (first) { clearTimeout(hideT); el.classList.remove("talk"); } else SND.stage(i); }
     };
     addEventListener("scroll", update, { passive: true }); addEventListener("resize", update); update();
     // ضغطة على الحبّة: تروح للقسم اللي بعده

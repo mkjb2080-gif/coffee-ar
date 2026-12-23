@@ -49,11 +49,11 @@ if (box) {
       tiltTX = inHero ? clamp((e.clientY - (r.top + r.height / 2)) / r.height, -1, 1) * .12 : 0;
     }, { passive: true });
     box.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; moved = 0; box.setPointerCapture(e.pointerId); box.classList.add("grabbing"); });
-    const up = () => { if (!dragging) return; dragging = false; box.classList.remove("grabbing"); if (moved < 6) exT = exT ? 0 : 1; };
+    const up = () => { if (!dragging) return; dragging = false; box.classList.remove("grabbing"); if (moved < 6) { exT = exT ? 0 : 1; dispatchEvent(new CustomEvent("v60-toggle", { detail: !!exT })); } };
     box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
   } else {
     // الجوال: لمسة تفك القطع، والمجسم يتحرك مع ميلان الجوال
-    box.addEventListener("click", () => { exT = exT ? 0 : 1; });
+    box.addEventListener("click", () => { exT = exT ? 0 : 1; dispatchEvent(new CustomEvent("v60-toggle", { detail: !!exT })); });
     let b0 = null;
     addEventListener("deviceorientation", (e) => {
       if (e.beta == null) return; if (b0 === null) b0 = e.beta; b0 += (e.beta - b0) * .02;

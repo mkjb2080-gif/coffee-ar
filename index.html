@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="محمد خالد بوقري">
 <script type="importmap">{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }</script>
-<link rel="stylesheet" href="fonts/fonts.css?v=202612231532">
+<link rel="stylesheet" href="fonts/fonts.css?v=202612231537">
 <style>
   :root { --dark:#1B120D; --dark-2:#241812; --dark-3:#2E2018; --amber:#F0A53C; --amber-d:#D98E26; --cream:#F6EEE2; --cream-2:#EADCC6; --ink:#2A1B12; --brown:#8A5A33; --green:#3F8F5A; --line:rgba(246,238,226,.12); }
   * { box-sizing:border-box; }
@@ -44,6 +44,16 @@
   /* الأعلى */
   header { position:sticky; top:0; z-index:5; background:rgba(27,18,13,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
   header .wrap { display:flex; align-items:center; justify-content:space-between; height:64px; gap:16px; }
+  .h-actions { display:flex; align-items:center; gap:10px; }
+  .snd-btn { width:42px; height:42px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:var(--cream); display:grid; place-items:center; cursor:pointer; transition:background .2s, border-color .2s, color .2s; }
+  .snd-btn:hover { background:var(--dark-3); }
+  .snd-btn svg { width:20px; height:20px; }
+  .snd-btn .w1, .snd-btn .w2 { opacity:0; transition:opacity .25s; } .snd-btn .x { transition:opacity .25s; }
+  .snd-btn[aria-pressed="true"] { border-color:var(--amber); color:var(--amber); }
+  .snd-btn[aria-pressed="true"] .w1, .snd-btn[aria-pressed="true"] .w2 { opacity:1; } .snd-btn[aria-pressed="true"] .x { opacity:0; }
+  .snd-btn[aria-pressed="true"] .w2 { animation:sndw 1.8s ease-in-out infinite; }
+  @keyframes sndw { 50% { opacity:.35; } }
+  @media (prefers-reduced-motion: reduce) { .snd-btn .w2 { animation:none; } }
   .logo { font-weight:700; font-size:18px; text-decoration:none; display:flex; align-items:center; gap:10px; }
   .logo b { width:30px; height:30px; border-radius:9px; background:var(--amber); color:var(--dark); display:grid; place-items:center; font-size:13px; }
   nav { display:flex; gap:22px; font-size:15px; }
@@ -328,7 +338,12 @@
       <a href="#identity">الهوية</a>
       <a href="#code">الأكواد</a>
     </nav>
-    <a class="btn btn-amber" href="ar.html" target="_blank" rel="noopener" style="height:42px;padding:0 18px;font-size:15px">ابدأ التجربة</a>
+    <div class="h-actions">
+      <button class="snd-btn" id="snd-btn" type="button" aria-pressed="false" aria-label="تشغيل الأصوات" title="تشغيل الأصوات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="M22 9l-6 6M16 9l6 6"/></svg>
+      </button>
+      <a class="btn btn-amber" href="ar.html" target="_blank" rel="noopener" style="height:42px;padding:0 18px;font-size:15px">ابدأ التجربة</a>
+    </div>
   </div>
 </header>
 
@@ -657,8 +672,8 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="identity.js?v=202612231532"></script>
-<script type="module" src="hero3d.js?v=202612231532"></script>
-<script src="motion.js?v=202612231532"></script>
+<script src="identity.js?v=202612231537"></script>
+<script type="module" src="hero3d.js?v=202612231537"></script>
+<script src="motion.js?v=202612231537"></script>
 </body>
 </html>
