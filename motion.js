@@ -11,7 +11,7 @@
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   // ---------- البطاقات: نلف محتواها في طبقة داخلية عشان تميل هي، والبطاقة نفسها ثابتة تحت الماوس ----------
-  const TILT = [[".try .card, .feat", 14, 12], [".stack > .st", 12, 10], [".swatch-panel", 5, 4], [".type-card", 3, 3], [".code-box", 3, 2.5], [".credit .card", 8, 7], [".pr-card", 8, 6]];
+  const TILT = [[".try .card, .lim .card, .feat", 14, 12], [".stack > .st", 12, 10], [".swatch-panel", 5, 4], [".type-card", 3, 3], [".code-box", 3, 2.5], [".credit .card", 8, 7], [".pr-card", 8, 6]];
   TILT.forEach(([sel, ax, ay]) => $$(sel).forEach((el) => {
     const inner = document.createElement("div");
     inner.className = el.className + " tilt-in";
@@ -81,7 +81,7 @@
     visible(sec, (on) => { set.on = on; box.classList.toggle("paused", !on); });       // برا الشاشة توقف
     beanSets.push(set);
   };
-  sprinkle($("#try"), 13); sprinkle($("#features"), 11); sprinkle($("#identity"), 15); sprinkle($(".credit"), 11);
+  sprinkle($("#why"), 11); sprinkle($("#limits"), 9); sprinkle($("#try"), 13); sprinkle($("#features"), 11); sprinkle($("#identity"), 15); sprinkle($(".credit"), 11);
   // الحبوب تبعد عن الماوس بهدوء كأنها طافية على قهوة، وترجع مكانها؛ والضغطة تبعدها أكثر (قطرة)
   const place = (b) => { b.x(b.mx); b.y(b.my + b.sy); };                // دفعة الماوس + لحاق التمرير
   const pushBeans = (set, cx, cy, R, force) => set.beans.forEach((b) => {
@@ -210,8 +210,8 @@
 
   // ---------- رحلة «من الحبّة للكوب»: حبّة تمشي معك وتتحول مع كل قسم ----------
   (() => {
-    const STAGES = [[".hero", "bean", "حبّة البن"], ["#try", "bean", "حبّة البن"], ["#features", "ground", "الطحن"], ["#tech", "drop", "التقطير"],
-                    ["#identity", "cup", "في الكوب"], ["#code", "steam", "جاهزة"], [".credit", "steam", "بالعافية"]].filter(([s]) => $(s));
+    const STAGES = [[".hero", "bean", "حبّة البن"], ["#why", "ground", "الطحن"], ["#features", "drop", "التقطير"],
+                    ["#identity", "cup", "في الكوب"], ["#code", "steam", "جاهزة"], ["#try", "steam", "بالعافية"]].filter(([s]) => $(s));
     const IC = {
       bean: '<g transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.6" ry="9.6" fill="#F0A53C"/><path d="M14.7 4.4c-3.5 2.7-.9 5.8-2.7 7.8s-3.1 2.5-2.7 7.4" fill="none" stroke="#1B120D" stroke-width="1.6" stroke-linecap="round"/></g>',
       ground: '<g fill="#F0A53C"><circle cx="12" cy="16.5" r="2.4"/><circle cx="7.6" cy="17.6" r="1.9"/><circle cx="16.4" cy="17.5" r="2"/><circle cx="9.8" cy="13.4" r="1.7"/><circle cx="14.4" cy="13.3" r="1.6"/><circle cx="12" cy="10.4" r="1.3"/><circle cx="5" cy="19.6" r="1.1"/><circle cx="19.2" cy="19.8" r="1.2"/><circle cx="17.4" cy="8.6" r=".9" opacity=".7"/><circle cx="6.8" cy="9.4" r=".8" opacity=".7"/></g>',
@@ -293,7 +293,7 @@
     });
 
     // ---------- القوائم: البطاقات تطلع وحدة ورا الثانية ----------
-    [[".try", ".try > .tilt"], [".feats", ".feats > .tilt"], [".stack", ".stack > .tilt"], [".steps", ".steps li"]].forEach(([box, items]) => {
+    [[".try", ".try > .tilt"], [".why", ".why > .tilt"], [".cmp", ".cmp tbody tr"], [".lim", ".lim > .tilt"], [".feats", ".feats > .tilt"], [".stack", ".stack > .tilt"], [".steps", ".steps li"]].forEach(([box, items]) => {
       if (!$(box)) return;
       replay(box, TL().fromTo(items, { opacity: 0, y: Y(28), rotationX: reduce ? 0 : -8, transformOrigin: "50% 0%" },
         { opacity: 1, y: 0, rotationX: 0, duration: .8, stagger: { each: .08, amount: .4 } }), "top 90%", "bottom 10%");

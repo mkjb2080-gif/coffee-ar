@@ -59,7 +59,7 @@
   nav { display:flex; gap:22px; font-size:15px; }
   nav a { text-decoration:none; opacity:.8; }
   nav a:hover { opacity:1; color:var(--amber); }
-  @media (max-width: 700px) { nav { display:none; } }
+  @media (max-width: 860px) { nav { display:none; } }
 
   /* البداية */
   .hero { position:relative; overflow:hidden; }
@@ -112,6 +112,30 @@
   .steps b { display:block; }
   .steps span { font-weight:300; font-size:14.5px; opacity:.85; }
   @media (max-width: 860px) { .try { grid-template-columns:1fr; } }
+
+  .try-go { width:100%; margin-top:24px; }
+
+  /* ليش الواقع المعزز؟ */
+  .why { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  .cmp { width:100%; table-layout:fixed; margin-top:34px; border-collapse:collapse; font-size:16px; }
+  .cmp caption { text-align:right; font-size:20px; font-weight:700; padding-bottom:10px; }
+  .cmp th, .cmp td { padding:14px 12px; text-align:center; border-bottom:1px solid var(--line); line-height:1.6; }
+  .cmp thead td { width:40%; }
+  .cmp thead th { font-weight:600; font-size:15px; }
+  .cmp tbody th { text-align:right; font-weight:400; padding-right:0; }
+  .cmp td.no { font-weight:300; opacity:.75; } .cmp td.yes { font-weight:600; }
+  .cmp thead th:last-child, .cmp tbody td.yes:last-child { color:var(--amber); font-weight:700; }
+  @media (max-width: 860px) { .why { grid-template-columns:1fr; } }
+  @media (max-width: 560px) { .cmp { font-size:14.5px; } .cmp th, .cmp td { padding:12px 6px; } }
+
+  /* الحدود والخطوة الجاية */
+  .lim { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .lim h3 { margin:0 0 12px; font-size:20px; }
+  .lim ul { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+  .lim li { font-size:15px; font-weight:300; line-height:1.8; padding-right:20px; position:relative; }
+  .lim li::before { content:""; position:absolute; right:0; top:.72em; width:8px; height:8px; border-radius:50%; background:var(--amber); }
+  .lim li b { display:block; font-size:16px; font-weight:600; }
+  @media (max-width: 860px) { .lim { grid-template-columns:1fr; } }
 
   /* المزايا */
   .feats { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
@@ -369,18 +393,19 @@
   <div class="wrap">
     <a class="logo" href="#"><b>V60</b>اكتشف قهوتك</a>
     <nav>
-      <a href="#try">جرّبها</a>
+      <a href="#why">ليش AR؟</a>
       <a href="#features">المزايا</a>
-      <a href="#tech">التقنيات</a>
       <a href="#identity">الهوية</a>
       <a href="#process">المراحل</a>
+      <a href="#tech">التقنيات</a>
       <a href="#code">الأكواد</a>
+      <a href="#try">جرّبها</a>
     </nav>
     <div class="h-actions">
       <button class="snd-btn" id="snd-btn" type="button" aria-pressed="false" aria-label="تشغيل الأصوات" title="تشغيل الأصوات">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="M22 9l-6 6M16 9l6 6"/></svg>
       </button>
-      <a class="btn btn-amber" href="ar.html" target="_blank" rel="noopener" style="height:44px;padding:0 18px;font-size:15px">ابدأ التجربة</a>
+      <a class="btn btn-ghost" href="ar.html" target="_blank" rel="noopener" style="height:44px;padding:0 16px;font-size:14.5px">ابدأ التجربة</a>
     </div>
   </div>
 </header>
@@ -394,8 +419,8 @@
     <h1><span class="w">اكتشف</span> <span class="w">قهوتك</span></h1>
     <p>تجربة تفاعلية تعرّفك على أدوات تحضير قهوة <span class="nw">الـ V60</span>، وتطلع لك طاولة القهوة قدامك.</p>
     <div class="actions">
-      <a class="btn btn-amber" href="ar.html" target="_blank" rel="noopener">ابدأ التجربة
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+      <a class="btn btn-amber" href="#why">اكتشف المشروع
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
       <a class="btn btn-ghost" href="#code">شوف الأكواد</a>
     </div>
       </div>
@@ -406,37 +431,28 @@
   </div>
 </div>
 
-<section id="try">
+<section id="why">
   <div class="wrap">
-    <h2 class="sec-h">جرّبها الحين</h2>
-    <p class="sec-p">ما تحتاج تنزّل تطبيق. تشتغل من المتصفح على الجوال والآيباد واللابتوب.</p>
-    <div class="try">
-      <div class="card">
-        <h3>امسح الباركود، ثم الميدالية</h3>
-        <p>الباركود يفتح التجربة في جوالك، وبعدها وجّه الكاميرا على صورة الميدالية.</p>
-        <div class="codes">
-          <figure><div><img class="qr" src="assets/qr.png" alt="باركود يفتح التجربة"></div><figcaption>باركود التجربة</figcaption></figure>
-          <figure><div><img class="kc" src="assets/keychain-view.jpg" width="720" height="960" alt="صورة الميدالية"></div><figcaption>صورة الميدالية</figcaption></figure>
-        </div>
-        <div class="dl-row">
-          <a class="btn btn-amber btn-sm" href="cards/card.png" download="Ektashef-Qahwatak-Keychain.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>اضغط هنا لتنزيل صورة الميدالية</a>
-          <a class="btn btn-ghost btn-sm" href="assets/qr.png" download="Ektashef-Qahwatak-QR.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>تنزيل الباركود</a>
-        </div>
-        <div class="tips">
-          <div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><div><b>ما عندك الميدالية المطبوعة؟</b> نزّل صورتها من الزر فوق. وبعدين في التجربة اضغط «ما عندك ميدالية؟ ارفع صورتها أو صورة الباركود» واختر الصورة، أو افتحها على شاشة ثانية ووجّه الكاميرا عليها.</div></div>
-          <div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg><div><b>على اللابتوب؟</b> ما تحتاج تنزّل الصورة. افتح التجربة واضغط «على اللابتوب أو بدون كاميرا؟ شغّلها مباشرة»، وتطلع لك الطاولة على طول.</div></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>طريقة الاستخدام</h3>
-        <p>ثلاث خطوات وتطلع لك الطاولة.</p>
-        <ol class="steps">
-          <li><div><b>افتح التجربة واسمح بالكاميرا</b><span>من Safari أو Chrome، مو من داخل واتساب.</span></div></li>
-          <li><div><b>وجّه الكاميرا على الميدالية</b><span>تطلع الطاولة، وتقدر تبعد الجوال وتبقى قدامك.</span></div></li>
-          <li><div><b>اضغط على أي أداة</b><span>تطلع معلوماتها، وزر «الخطوات» يشرح تحضير <span class="nw">الـ V60</span>.</span></div></li>
-        </ol>
-      </div>
+    <h2 class="sec-h">ليش الواقع المعزز؟</h2>
+    <p class="sec-p">لأن أدوات القهوة تنفهم لما تشوفها قدامك وتلفّها، أكثر من لما تقرأ عنها.</p>
+    <div class="why">
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4M12 17.4h.01"/></svg></div>
+        <h3>المشكلة</h3><p>اللي يبدأ في <span class="nw">الـ V60</span> يلقى أدوات كثيرة وأسماء جديدة. الكلام والصور ما توضّح له كيف تركب الأداة ووش داخلها.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.2a6.5 6.5 0 0 1 3 5.8"/></svg></div>
+        <h3>لمين؟</h3><p>للمبتدئ اللي يبغى يحضّر أول كوب <span class="nw">V60</span>، ولأي أحد عنده فضول يعرف وش تسوي كل أداة.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></div>
+        <h3>الحل</h3><p>طاولة قهوة تطلع قدامك من ميدالية صغيرة. تلفّ الأداة، وتفكّ قطعها، وتمشي مع خطوات التحضير على راحتك.</p></div>
     </div>
+    <table class="cmp">
+      <caption>الفرق بينه وبين الصورة والفيديو</caption>
+      <thead><tr><td></td><th scope="col">صورة</th><th scope="col">فيديو</th><th scope="col">واقع معزز</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">تلفّ الأداة بنفسك</th><td class="no">لا</td><td class="no">لا</td><td class="yes">نعم</td></tr>
+        <tr><th scope="row">تفكّ قطعها وتشوف أسماءها</th><td class="no">لا</td><td class="no">لا</td><td class="yes">نعم</td></tr>
+        <tr><th scope="row">تطلع في المكان اللي أنت فيه</th><td class="no">لا</td><td class="no">لا</td><td class="yes">نعم</td></tr>
+        <tr><th scope="row">تشتغل بدون كاميرا</th><td class="yes">نعم</td><td class="yes">نعم</td><td class="no">كمجسم على الشاشة بس</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -457,45 +473,6 @@
         <h3>أصوات تفاعلية</h3><p>صوت الصب والضغط، مولّدة بالكود بدون ملفات صوت.</p></div>
       <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3>على كل الأجهزة</h3><p>الجوال والآيباد واللابتوب، وفيه طريقة تشتغل بدون كاميرا.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="tech" class="light">
-  <svg class="wave wave-top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#EADCC6" d="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z">
-      <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
-        values="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z;M0,16 C220,52 440,54 660,26 C880,4 1120,6 1440,42 L1440,70 L0,70 Z;M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z"/>
-    </path>
-    <path fill="#F6EEE2" d="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z">
-      <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
-        values="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z;M0,36 C240,64 520,64 780,40 C1040,22 1260,24 1440,52 L1440,70 L0,70 Z;M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z"/>
-    </path>
-  </svg>
-  <svg class="wave wave-bottom" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#EADCC6" d="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z">
-      <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
-        values="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z;M0,16 C220,52 440,54 660,26 C880,4 1120,6 1440,42 L1440,70 L0,70 Z;M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z"/>
-    </path>
-    <path fill="#F6EEE2" d="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z">
-      <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
-        values="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z;M0,36 C240,64 520,64 780,40 C1040,22 1260,24 1440,52 L1440,70 L0,70 Z;M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z"/>
-    </path>
-  </svg>
-  <div class="wrap">
-    <h2 class="sec-h">التقنيات المستخدمة</h2>
-    <p class="sec-p">كلها مجانية ومفتوحة المصدر، بدون أي برنامج مدفوع.</p>
-    <div class="stack">
-      <div class="st"><b>MindAR</b><span>يتعرف على صورة الميدالية من الكاميرا (WebAR).</span></div>
-      <div class="st"><b>Three.js</b><span>يرسم المجسمات ثلاثية الأبعاد والإضاءة.</span></div>
-      <div class="st"><b>Web Audio</b><span>يولّد الأصوات بالكود.</span></div>
-      <div class="st"><b>GitHub Pages</b><span>يستضيف الموقع مجاناً.</span></div>
-    </div>
-    <div class="nums">
-      <div><b id="n-lines" data-to="1500" data-suffix="+">١٬٥٠٠+</b>سطر كود</div>
-      <div><b data-to="3">٣</b>أدوات ثلاثية الأبعاد</div>
-      <div><b data-to="7">٧</b>خطوات تحضير</div>
-      <div><b data-to="0" data-from="999" data-suffix=" ريال">٠ ريال</b>تكلفة البرامج</div>
     </div>
   </div>
 </section>
@@ -585,6 +562,45 @@
   </div>
 </section>
 
+<section id="tech" class="light">
+  <svg class="wave wave-top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#EADCC6" d="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z">
+      <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+        values="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z;M0,16 C220,52 440,54 660,26 C880,4 1120,6 1440,42 L1440,70 L0,70 Z;M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z"/>
+    </path>
+    <path fill="#F6EEE2" d="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z">
+      <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+        values="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z;M0,36 C240,64 520,64 780,40 C1040,22 1260,24 1440,52 L1440,70 L0,70 Z;M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z"/>
+    </path>
+  </svg>
+  <svg class="wave wave-bottom" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#EADCC6" d="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z">
+      <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+        values="M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z;M0,16 C220,52 440,54 660,26 C880,4 1120,6 1440,42 L1440,70 L0,70 Z;M0,34 C200,12 420,12 640,30 C860,48 1100,52 1440,24 L1440,70 L0,70 Z"/>
+    </path>
+    <path fill="#F6EEE2" d="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z">
+      <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+        values="M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z;M0,36 C240,64 520,64 780,40 C1040,22 1260,24 1440,52 L1440,70 L0,70 Z;M0,46 C260,26 500,30 760,44 C1020,58 1240,56 1440,40 L1440,70 L0,70 Z"/>
+    </path>
+  </svg>
+  <div class="wrap">
+    <h2 class="sec-h">التقنيات المستخدمة</h2>
+    <p class="sec-p">كلها مجانية ومفتوحة المصدر، بدون أي برنامج مدفوع.</p>
+    <div class="stack">
+      <div class="st"><b>MindAR</b><span>يتعرف على صورة الميدالية من الكاميرا (WebAR).</span></div>
+      <div class="st"><b>Three.js</b><span>يرسم المجسمات ثلاثية الأبعاد والإضاءة.</span></div>
+      <div class="st"><b>Web Audio</b><span>يولّد الأصوات بالكود.</span></div>
+      <div class="st"><b>GitHub Pages</b><span>يستضيف الموقع مجاناً.</span></div>
+    </div>
+    <div class="nums">
+      <div><b id="n-lines" data-to="1500" data-suffix="+">١٬٥٠٠+</b>سطر كود</div>
+      <div><b data-to="3">٣</b>أدوات ثلاثية الأبعاد</div>
+      <div><b data-to="7">٧</b>خطوات تحضير</div>
+      <div><b data-to="0" data-from="999" data-suffix=" ريال">٠ ريال</b>تكلفة البرامج</div>
+    </div>
+  </div>
+</section>
+
 <section id="code">
   <div class="wrap">
     <h2 class="sec-h">الأكواد</h2>
@@ -604,6 +620,31 @@
   </div>
 </section>
 
+<section id="limits">
+  <div class="wrap">
+    <h2 class="sec-h">حدود التجربة والخطوة الجاية</h2>
+    <p class="sec-p">وش ما تقدر تسويه التجربة الحين، ووش ودّي أضيف لها.</p>
+    <div class="lim">
+      <div class="card">
+        <h3>الحدود الحين</h3>
+        <ul>
+          <li><b>تلفّ حولك، وما تمشي حولها.</b> الطاولة تثبت بحساس الدوران في الجوال، فلو قرّبت منها بالمشي ما تكبر.</li>
+          <li><b>تحتاج إضاءة وميدالية واضحة.</b> اللمعان القوي على الميدالية يصعّب على الكاميرا تتعرف عليها.</li>
+          <li><b>تحتاج إنترنت وإذن الكاميرا.</b> وبدون كاميرا تشتغل على خلفية ثابتة.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>الخطوة الجاية</h3>
+        <ul>
+          <li><b>تمشي حول الطاولة.</b> بتقنية تتبّع المكان، عشان تقرّب منها وتشوفها من كل جهة.</li>
+          <li><b>أضيف المطحنة.</b> مذكورة في خطوات التحضير، وودّي يكون لها مجسم مثل باقي الأدوات.</li>
+          <li><b>أسئلة قصيرة في آخر الجولة.</b> عشان تختبر وش تعلّمت.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="credit" style="padding-top:10px">
   <div class="wrap">
     <div class="card">
@@ -611,8 +652,43 @@
       <p>هذي التجربة من تصميمي: الفكرة، والمحتوى، والألوان، وشكل الميدالية وطباعتها. وبنيت البرمجة بمساعدة الذكاء الاصطناعي Claude.</p>
       <div class="author"><i class="rule" aria-hidden="true"></i><span>تصميم وتنفيذ</span><b>محمد خالد بوقري</b></div>
       <div class="actions">
-        <a class="btn btn-amber" href="ar.html" target="_blank" rel="noopener">ابدأ التجربة</a>
         <a class="btn btn-ghost" href="https://github.com/mkjb2080-gif/coffee-ar" target="_blank" rel="noopener">الكود على GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <h2 class="sec-h">جرّبها الحين</h2>
+    <p class="sec-p">ما تحتاج تنزّل تطبيق. تشتغل من المتصفح على الجوال والآيباد واللابتوب.</p>
+    <div class="try">
+      <div class="card">
+        <h3>امسح الباركود، ثم الميدالية</h3>
+        <p>الباركود يفتح التجربة في جوالك، وبعدها وجّه الكاميرا على صورة الميدالية.</p>
+        <div class="codes">
+          <figure><div><img class="qr" src="assets/qr.png" alt="باركود يفتح التجربة"></div><figcaption>باركود التجربة</figcaption></figure>
+          <figure><div><img class="kc" src="assets/keychain-view.jpg" width="720" height="960" alt="صورة الميدالية"></div><figcaption>صورة الميدالية</figcaption></figure>
+        </div>
+        <div class="dl-row">
+          <a class="btn btn-amber btn-sm" href="cards/card.png" download="Ektashef-Qahwatak-Keychain.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>اضغط هنا لتنزيل صورة الميدالية</a>
+          <a class="btn btn-ghost btn-sm" href="assets/qr.png" download="Ektashef-Qahwatak-QR.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>تنزيل الباركود</a>
+        </div>
+        <div class="tips">
+          <div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><div><b>ما عندك الميدالية المطبوعة؟</b> نزّل صورتها من الزر فوق. وبعدين في التجربة اضغط «ما عندك ميدالية؟ ارفع صورتها أو صورة الباركود» واختر الصورة، أو افتحها على شاشة ثانية ووجّه الكاميرا عليها.</div></div>
+          <div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg><div><b>على اللابتوب؟</b> ما تحتاج تنزّل الصورة. افتح التجربة واضغط «على اللابتوب أو بدون كاميرا؟ شغّلها مباشرة»، وتطلع لك الطاولة على طول.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>طريقة الاستخدام</h3>
+        <p>ثلاث خطوات وتطلع لك الطاولة.</p>
+        <ol class="steps">
+          <li><div><b>افتح التجربة واسمح بالكاميرا</b><span>من Safari أو Chrome، مو من داخل واتساب.</span></div></li>
+          <li><div><b>وجّه الكاميرا على الميدالية</b><span>تطلع الطاولة، وتقدر تبعد الجوال وتبقى قدامك.</span></div></li>
+          <li><div><b>اضغط على أي أداة</b><span>تطلع معلوماتها، وزر «الخطوات» يشرح تحضير <span class="nw">الـ V60</span>.</span></div></li>
+        </ol>
+        <a class="btn btn-amber try-go" href="ar.html" target="_blank" rel="noopener">ابدأ التجربة
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
       </div>
     </div>
   </div>
@@ -752,6 +828,6 @@ show(0);
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
 <script src="identity.js?v=202612231857"></script>
 <script type="module" src="hero3d.js?v=202612231556"></script>
-<script src="motion.js?v=202612231556"></script>
+<script src="motion.js?v=202612231905"></script>
 </body>
 </html>
