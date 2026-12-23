@@ -117,7 +117,8 @@
     return { svg, layers, N, on: false, top: svg.classList.contains("wave-top") };
   });
   const tech = $("#tech");
-  let hover = 0, hoverT = 0, wt = 0, wRaf = 0, lastT = 0, lastScroll = scrollY, tilt = 0, tiltT = 0;   // tilt: ميلان الجوال
+  const STEP = 1 / 60;
+  let acc = 0, hover = 0, hoverT = 0, wt = 0, wRaf = 0, lastT = 0, lastScroll = scrollY, tilt = 0, tiltT = 0;   // tilt: ميلان الجوال
   const drawWave = (W) => W.layers.forEach((L) => {
     const pts = [];
     for (let i = 0; i <= W.N; i++) {
@@ -139,24 +140,30 @@
     hover += ((hoverT) - hover) * Math.min(1, dt * 3);                     // يسرع شوي ويهدأ بنعومة
     tilt += (tiltT - tilt) * Math.min(1, dt * 2.2);
     wt += dt * (1 + hover * .8);
-    // الجوال واللابتوب: لما تنزل بسرعة الحليب يترجرج شوي
+    // الجوال واللابتوب: لما تنزل بسرعة الحليب يتموج شوي (موجة عريضة وناعمة)
     const sv = Math.max(-40, Math.min(40, scrollY - lastScroll)); lastScroll = scrollY;
+    // حسبة السطح بخطوات ثابتة (٦٠ بالثانية) مهما كانت سرعة الجهاز: لو كبرت الخطوة على جهاز بطيء تنفلت الموجة وتصير رجّة ما توقف
+    acc = Math.min(acc + dt, STEP * 4); let n = 0; while (acc >= STEP) { acc -= STEP; n++; }
     waves.forEach((W) => {
       if (!W.on) return;
       W.layers.forEach((L) => {
-        if (Math.abs(sv) > 2) for (let i = 0; i <= W.N; i++) L.v[i] += Math.sin(i * .9 + wt * 3) * sv * .012 * L.gain;
-        for (let it = 0; it < 2; it++) for (let i = 0; i <= W.N; i++) {
-          const l = L.h[i - 1] ?? L.h[i], r = L.h[i + 1] ?? L.h[i];
-          L.v[i] += ((l + r - 2 * L.h[i]) * .28 - L.h[i] * .03 - L.v[i] * .045) * dt * 60;
+        if (Math.abs(sv) > 2) for (let i = 0; i <= W.N; i++) L.v[i] += Math.sin(i / W.N * Math.PI * 4 + wt * 1.5) * sv * .008 * L.gain;
+        for (let k = 0; k < n; k++) {
+          for (let it = 0; it < 2; it++) for (let i = 0; i <= W.N; i++) {
+            const l = L.h[i - 1] ?? L.h[i], r = L.h[i + 1] ?? L.h[i];
+            L.v[i] += (l + r - 2 * L.h[i]) * .28 - L.h[i] * .03 - L.v[i] * .045;
+          }
+          for (let i = 0; i <= W.N; i++) { L.h[i] += L.v[i] * .5; if (Math.abs(L.h[i]) > 20) { L.h[i] = Math.sign(L.h[i]) * 20; L.v[i] = 0; } }
         }
-        for (let i = 0; i <= W.N; i++) { L.h[i] += L.v[i] * dt * 60 * .5; L.h[i] = Math.max(-20, Math.min(20, L.h[i])); }
       });
       drawWave(W);
     });
     wRaf = waves.some((W) => W.on) ? requestAnimationFrame(stepWaves) : 0;
   };
   if (!REDUCE && waves.length) {
-    waves.forEach((W) => visible(W.svg, (on) => { W.on = on; if (on && !wRaf) { lastT = 0; wRaf = requestAnimationFrame(stepWaves); } }));
+    waves.forEach((W) => visible(W.svg, (on) => { W.on = on;
+      if (on) W.layers.forEach((L) => { L.h.fill(0); L.v.fill(0); });     // ترجع للشاشة: تبدأ هادية
+      if (on && !wRaf) { lastT = 0; acc = 0; lastScroll = scrollY; wRaf = requestAnimationFrame(stepWaves); } }));
     // الماوس قريب من الحليب: يدفع السطح عند مكانه، وكل ما كان أسرع كانت التموجة أكبر
     let px = null, py = null;
     addEventListener("pointermove", (e) => {
