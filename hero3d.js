@@ -35,9 +35,12 @@ if (box) {
 
   // النكهة تلوّن القطع: القمع، والإبريق، والقهوة، والحلقة اللي تحتها
   const BASE = Object.fromEntries(Object.entries(MAT).map(([k, m]) => [k, m.color.getHex()]));
+  const SMOKE = MAT.smoke.opacity;
   const paint = (theme) => {
     const c = theme?.model || {};
     for (const k in BASE) MAT[k].color.setHex(c[k] ?? BASE[k]);
+    MAT.smoke.opacity = theme?.solid ? 1 : SMOKE;
+    MAT.smoke.emissive.copy(MAT.smoke.color); MAT.smoke.emissiveIntensity = theme?.solid ? .42 : 0;   // السيراميك الفاتح ما يطلع رمادي في الظل
     const ring = c.ring ?? 0xf0a53c; rim.color.setHex(ring);
     glow.traverse((o) => { if (o.material && o.material.color.getHex() !== 0) o.material.color.setHex(ring); });
   };

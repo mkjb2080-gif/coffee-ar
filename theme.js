@@ -4,18 +4,18 @@
   const btn = document.getElementById("theme-btn"); if (!btn) return;
   const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
   const DURATION = 650;
-  // color: لون النقطة في الزر، bar: شريط المتصفح، model: ألوان قطع المجسم (الناقص ياخذ لونه الأصلي)
+  // color: لون النقطة في الزر، bar: شريط المتصفح، model: ألوان قطع المجسم (الناقص ياخذ لونه الأصلي)، solid: القمع سيراميك مو شفاف
   const FLAVORS = [
-    { id: "", name: "القهوة", color: "#F0A53C", bar: "#1B120D" },
-    { id: "pistachio", name: "الفستق", color: "#A9D06A", bar: "#D0E4A6",
-      model: { smoke: 0xff6f91, smokeRib: 0xe0486e, steel: 0x1f6b45, black: 0x143322, wood: 0xff7d9b, ring: 0xff5c80 } },
-    { id: "berry", name: "التوت", color: "#E0204F", bar: "#BE103C",
-      model: { smoke: 0xfff3e8, smokeRib: 0xf2dccb, steel: 0xbe103c, black: 0x4a0419, wood: 0xffd447, coffee: 0x7a0a2a, ring: 0x9a0a2f } },
+    { id: "", name: "الإسبريسو", color: "#F0A53C", bar: "#1B120D" },
+    { id: "latte", name: "اللاتيه", color: "#D3A070", bar: "#D3A070",
+      model: { smoke: 0xfff4e4, smokeRib: 0xe9cfae, steel: 0xb0623a, black: 0x3a1c0e, wood: 0xfff4e4, ring: 0x5a2c14 }, solid: true },
+    { id: "saudi", name: "القهوة السعودية", color: "#A8481F", bar: "#923E1A",
+      model: { smoke: 0x8a3513, smokeRib: 0x5e2309, steel: 0xd9982a, black: 0x431507, wood: 0xf2b53a, coffee: 0xb8741a, ring: 0x6b2509 }, solid: true },
   ];
   let busy = false, cur = Math.max(0, FLAVORS.findIndex((f) => f.id === (root.dataset.flavor || "")));
 
   const sync = () => {
-    const f = FLAVORS[cur], next = FLAVORS[(cur + 1) % FLAVORS.length], t = `بدّل إلى نكهة ${next.name}`;
+    const f = FLAVORS[cur], next = FLAVORS[(cur + 1) % FLAVORS.length], t = `بدّل إلى ${next.name}`;
     btn.setAttribute("aria-label", t); btn.title = t;
     btn.querySelector(".next").style.fill = next.color;        // النقطة بلون النكهة الجاية
     meta.content = f.bar; window.siteFlavor = f;

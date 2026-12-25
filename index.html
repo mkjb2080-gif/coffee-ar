@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1B120D">
 <script>
   // النكهة المحفوظة تتطبق قبل ما ترسم الصفحة، عشان ما تومض
-  try { const f = localStorage.getItem("site-flavor"); if (f === "pistachio" || f === "berry") document.documentElement.dataset.flavor = f; } catch {}
+  try { const f = localStorage.getItem("site-flavor"); if (f === "latte" || f === "saudi") document.documentElement.dataset.flavor = f; } catch {}
 </script>
 <title>اكتشف قهوتك | تجربة V60 بالواقع المعزز</title>
 <meta name="description" content="تجربة واقع معزز تعرّفك على أدوات تحضير قهوة الـ V60، وتطلع لك طاولة القهوة قدامك.">
@@ -37,53 +37,57 @@
     --alt-bg:#F6EEE2; --alt-text:#2A1B12; --alt-line:#EADCC6; --alt-card:#fff; --alt-accent:#8A5A33;
     --amber-rgb:240 165 60; --chip-rgb:27 18 13; --code-bg:#140D09;
   }
-  /* نكهة الفستق: أخضر فستقي ووردي، وكل شي مدوّر */
-  html[data-flavor="pistachio"] {
-    --amber:#FF7D9B; --amber-d:#F2607F; --on-amber:#143322; --amber-rgb:255 125 155;
-    --bg-rgb:208 228 166; --text-rgb:20 51 34; --line:rgb(var(--text-rgb) / .16); --chip-rgb:20 51 34;
-    --surface:#F1F8DC; --surface-2:#BAD686; --accent-text:#A81B44;
-    --alt-bg:#17452F; --alt-text:#EAF5CF; --alt-line:#4C8A58; --alt-card:#20573C; --alt-accent:#FFB3C4;
-    --code-bg:#0C2417; --code-head:#143322; --hero-disc:#F1F8DC;
+  /* لاتيه: كراميل ورغوة حليب، وكل شي مدوّر */
+  html[data-flavor="latte"] {
+    --amber:#3A1C0E; --amber-d:#54301D; --on-amber:#FFF3E2; --amber-rgb:58 28 14;
+    --bg-rgb:211 160 112; --text-rgb:43 20 10; --line:rgb(var(--text-rgb) / .2); --chip-rgb:43 20 10;
+    --surface:#FBEBD6; --surface-2:#E9C9A3; --accent-text:#6B2F10;
+    --alt-bg:#FFF6E9; --alt-text:#2B140A; --alt-line:#EBCBA6; --alt-card:#F6E0C6; --alt-accent:#8A4A20;
+    --code-bg:#1F0E07; --code-head:#321A0F;
   }
-  /* نكهة التوت: أحمر توتي وأصفر، وزوايا حادة وظل صريح */
-  html[data-flavor="berry"] {
-    --amber:#FFD447; --amber-d:#F5BF1B; --on-amber:#4A0419; --amber-rgb:255 212 71;
-    --bg-rgb:190 16 60; --text-rgb:255 243 232; --line:rgb(var(--text-rgb) / .3); --chip-rgb:74 4 25;
-    --surface:#9A0A2F; --surface-2:#7C0624; --accent-text:#FFD447;
-    --alt-bg:#FFD6E0; --alt-text:#4A0419; --alt-line:#FF94AF; --alt-card:#fff; --alt-accent:#BE103C;
-    --code-bg:#2B020E; --code-head:#4A0419; --hero-disc:#FFD447;
+  /* قهوة سعودية: لون الحمسة الشقراء والذهبي، وشريط سدو */
+  html[data-flavor="saudi"] {
+    --amber:#F2B53A; --amber-d:#DB9A1F; --on-amber:#431507; --amber-rgb:242 181 58;
+    --bg-rgb:146 62 26; --text-rgb:255 241 218; --line:rgb(var(--amber-rgb) / .38); --chip-rgb:67 21 7;
+    --surface:#78300F; --surface-2:#5E2309; --accent-text:#FFCB62;
+    --alt-bg:#F3CF86; --alt-text:#431507; --alt-line:#D99A35; --alt-card:#FBE6B8; --alt-accent:#8A3513;
+    --code-bg:#260B03; --code-head:#431507;
   }
   /* صندوق الأكواد يبقى داكن في كل النكهات عشان ألوان الكود تبان */
-  html[data-flavor] .code-box { --text-rgb:246 238 226; --text:rgb(var(--text-rgb)); --line:rgb(var(--text-rgb) / .14); --surface:var(--code-head); --surface-2:rgb(var(--text-rgb) / .1); --accent-text:var(--amber); color:var(--text); }
-  /* البداية: قرص لون ورا المجسم بدل صورة الطاولة */
+  html[data-flavor] .code-box { --amber:#F0A53C; --on-amber:#1B120D; --text-rgb:246 238 226; --text:rgb(var(--text-rgb)); --line:rgb(var(--text-rgb) / .14); --surface:var(--code-head); --surface-2:rgb(var(--text-rgb) / .1); --accent-text:var(--amber); color:var(--text); }
+  /* البداية: كوب من فوق في اللاتيه، وصينية ذهبية في السعودية، بدل صورة الطاولة */
   html[data-flavor] .hero-bg { background:var(--bg); filter:none; }
-  html[data-flavor="berry"] .hero-bg { background:repeating-conic-gradient(from 0deg at 25% 54%, rgb(255 255 255 / .07) 0 9deg, transparent 9deg 18deg), var(--bg); }
-  html[data-flavor] .hero::after { background:linear-gradient(to top, var(--bg) 3%, transparent 26%); }
-  @media (max-width: 860px) { html[data-flavor="berry"] .hero-bg { background:repeating-conic-gradient(from 0deg at 50% 66%, rgb(255 255 255 / .07) 0 9deg, transparent 9deg 18deg), var(--bg); } }
-  html[data-flavor] .hero-3d { background:radial-gradient(circle closest-side, var(--hero-disc) 92%, transparent 92.6%); }
+  html[data-flavor] .hero::after { background:none; }
   html[data-flavor] .hero h1 { font-size:clamp(50px, 9.4vw, 104px); }
   html[data-flavor] .hero p { font-weight:400; }
-  html[data-flavor="pistachio"] .hero-3d-wrap { order:-1; }   /* المجسم يمين والكلام يسار */
-  @media (min-width: 861px) { html[data-flavor="pistachio"] .hero .wrap { grid-template-columns:minmax(320px, 470px) 1fr; gap:70px; } }
-  html[data-flavor="pistachio"] .hero > .steam { right:auto; left:max(20px, calc((100% - 1120px) / 2 - 10px)); }
+  html[data-flavor="latte"] .hero-bg { background:radial-gradient(90% 120% at 80% 0%, #E3BB90, transparent 70%), var(--bg); }
+  html[data-flavor="latte"] .hero-3d { background:radial-gradient(circle closest-side, #F7E2C6 0 58%, #E6BC8D 74%, #C98A54 84%, #FFF8EE 84.6% 95%, #EAD3B8 95.6% 97%, transparent 97.6%); }
+  html[data-flavor="latte"] .hero-3d-wrap { order:-1; }   /* المجسم يمين والكلام يسار */
+  @media (min-width: 861px) { html[data-flavor="latte"] .hero .wrap { grid-template-columns:minmax(320px, 470px) 1fr; gap:70px; } }
+  html[data-flavor="latte"] .hero > .steam { right:auto; left:max(20px, calc((100% - 1120px) / 2 - 10px)); }
+  html[data-flavor="latte"] .steam { stroke:#FFF8EE; opacity:.85; }
+  html[data-flavor="saudi"] .hero-3d { background:radial-gradient(circle closest-side, #F6C65A 0 70%, #E9A92F 88%, #431507 88.5% 90%, #F2B53A 90.5% 96%, transparent 96.6%); }
+  html[data-flavor="saudi"] .hero::before { content:""; position:absolute; inset:auto 0 0; height:28px; z-index:1; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28'%3E%3Cpath d='M0 0h28L14 14zM28 28h28L42 14z' fill='%23F2B53A'/%3E%3Cpath d='M28 0h28L42 14zM0 28h28L14 14z' fill='%23FFF1DA'/%3E%3Cpath d='M0 0l14 14L0 28zM56 0v28L42 14zM28 0l14 14-14 14-14-14z' fill='%23431507'/%3E%3Cpath d='M28 8l6 6-6 6-6-6z' fill='%23F2B53A'/%3E%3C/svg%3E") 50% 0 repeat-x; }
   /* الأشكال */
-  html[data-flavor="pistachio"] :is(.card, .feat, .pr-card, .type-card, .swatch-panel, .code-box, .stack .st) { border-radius:38px; border-color:transparent; }
-  html[data-flavor="pistachio"] :is(.btn, .snd-btn, .tabs button, .tab-ind, .weights, .weights button, .feat .ic, .code-tools a, .code-tools button) { border-radius:99px; }
-  html[data-flavor="pistachio"] .tip { border-radius:24px; }
-  html[data-flavor="berry"] :is(.card, .feat, .pr-card, .type-card, .swatch-panel, .stack .st) { border-radius:0; border:2px solid var(--on-amber); box-shadow:7px 7px 0 var(--on-amber); }
-  html[data-flavor="berry"] .tilt > .tilt-in { overflow:visible; }
-  html[data-flavor="berry"] .tilt > .swatch-panel { overflow:hidden; }
-  html[data-flavor="berry"] :is(.btn, .snd-btn, .tabs button, .tab-ind, .weights, .weights button, .feat .ic, .code-box, .code-tools a, .code-tools button, .tip, .logo b, .steps li::before) { border-radius:0; }
-  html[data-flavor="berry"] .btn-amber { box-shadow:5px 5px 0 var(--on-amber); }
-  html[data-flavor="berry"] .pr-node { border-radius:0; }
-  /* اللي يطفو في الخلفية: حبوب بن، أو فستق، أو توت */
-  .beans .f-pistachio, .beans .f-berry, html[data-flavor] .beans .f-bean { display:none; }
-  html[data-flavor="pistachio"] .beans .f-pistachio, html[data-flavor="berry"] .beans .f-berry { display:inline; }
+  html[data-flavor="latte"] :is(.card, .feat, .pr-card, .type-card, .swatch-panel, .code-box, .stack .st) { border-radius:38px; border-color:transparent; }
+  html[data-flavor="latte"] :is(.btn, .snd-btn, .tabs button, .tab-ind, .weights, .weights button, .feat .ic, .code-tools a, .code-tools button) { border-radius:99px; }
+  html[data-flavor="latte"] .tip { border-radius:24px; }
+  html[data-flavor="latte"] .journey::after { background:var(--accent-text); }
+  html[data-flavor="saudi"] :is(.card, .feat, .pr-card, .type-card, .swatch-panel, .stack .st) { border-radius:4px; border:1.5px solid var(--amber); outline:1.5px solid var(--line); outline-offset:4px; }
+  html[data-flavor="saudi"] .stack .st { border-color:var(--alt-accent); outline-color:var(--alt-line); }
+  html[data-flavor="saudi"] :is(.btn, .snd-btn, .tabs button, .tab-ind, .weights, .weights button, .feat .ic, .code-box, .code-tools a, .code-tools button, .tip, .logo b, .steps li::before) { border-radius:4px; }
+  html[data-flavor="saudi"] .pr-node { border-radius:4px; }
+  /* اللي يطفو في الخلفية: حبوب بن، ومع القهوة السعودية هيل */
+  .beans .f-hail, html[data-flavor="saudi"] .beans .f-bean { display:none; }
+  html[data-flavor="saudi"] .beans .f-hail { display:inline; }
   html[data-flavor] .beans svg { opacity:calc(var(--o) * 3); width:calc(var(--s) * 1.45); height:calc(var(--s) * 1.45); }
+  html[data-flavor="latte"] .beans svg { color:#5A2C14; }
+  html[data-flavor="latte"] .beans [stroke="#1B120D"] { stroke:var(--bg); }
   /* رسومات الحبّة (الرحلة والمؤشر) تاخذ ألوان النكهة */
-  html[data-flavor] :is(.j-ic, #cur-bean) [fill="#F0A53C"] { fill:var(--amber); }
-  html[data-flavor] :is(.j-ic, #cur-bean) [stroke="#F0A53C"] { stroke:var(--amber); }
-  html[data-flavor] :is(.j-ic, #cur-bean) [stroke="#1B120D"] { stroke:var(--on-amber); }
+  html[data-flavor="saudi"] :is(.j-ic, #cur-bean) [fill="#F0A53C"] { fill:var(--amber); }
+  html[data-flavor="saudi"] :is(.j-ic, #cur-bean) [stroke="#F0A53C"] { stroke:var(--amber); }
+  html[data-flavor="latte"] #cur-bean [fill="#F0A53C"] { fill:var(--amber); }
+  html[data-flavor="latte"] #cur-bean [stroke="#1B120D"] { stroke:var(--on-amber); }
 
   /* تبديل الثيم: دائرة تكبر من الزر (Animated Theme Toggler من Magic UI) */
   ::view-transition-old(root), ::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
@@ -898,9 +902,9 @@ show(0);
 <div id="cur-ring" aria-hidden="true"></div>
 <script src="lib/gsap/gsap.min.js"></script>
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
-<script src="theme.js?v=202612251800"></script>
+<script src="theme.js?v=202612251850"></script>
 <script src="identity.js?v=202612232255"></script>
-<script type="module" src="hero3d.js?v=202612251800"></script>
-<script src="motion.js?v=202612251800"></script>
+<script type="module" src="hero3d.js?v=202612251850"></script>
+<script src="motion.js?v=202612251850"></script>
 </body>
 </html>
