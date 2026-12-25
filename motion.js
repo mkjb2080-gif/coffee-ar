@@ -20,6 +20,8 @@
   }));
   // اسمك: كل كلمة لحالها عشان تطلع وحدة ورا الثانية
   $$(".author b").forEach((b) => { b.innerHTML = b.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" "); });
+  // عناوين الأقسام: نفصلها كلمات (مو حروف، عشان الحروف العربية تبقى متصلة)
+  $$(".sec-h, .credit h2").forEach((h) => { h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span class="jw">${w}</span>`).join(" "); });
   // الأزرار: المحتوى يتحرك (المغناطيس)، والزر ثابت
   $$(".btn").forEach((b) => { const m = document.createElement("span"); m.className = "mag"; while (b.firstChild) m.appendChild(b.firstChild); b.appendChild(m); });
 
@@ -291,11 +293,16 @@
       .from(".hero .actions .btn", { opacity: 0, y: 16, duration: .7, stagger: .08 }, .85);
     replay(".hero", hero, "top 95%", "bottom 30%");
 
-    // ---------- العناوين: تنكشف من اليمين لليسار مثل اتجاه القراءة ----------
+    // ---------- العناوين: كل كلمة تقفز لمكانها وتهتز مثل النابض، من اليمين لليسار ----------
+    // نابض حقيقي: صلابة ١٠٠، تخميد ١٠، كتلة ٢
+    const JUMP = 2.4, W0 = Math.sqrt(100 / 2), Z = 10 / (2 * Math.sqrt(100 * 2)), WD = W0 * Math.sqrt(1 - Z * Z);
+    const spring = (p) => { if (p >= 1) return 1; const s = p * JUMP; return 1 - Math.exp(-Z * W0 * s) * (Math.cos(WD * s) + Z * W0 / WD * Math.sin(WD * s)); };
+    const jump = (h, t, at = 0) => t.from(h.querySelectorAll(".jw"), { opacity: 0, y: 30, rotation: 30, duration: JUMP, ease: spring, stagger: .1 }, at);
     $$(".sec-h").forEach((h) => {
-      const t = TL().from(h, { clipPath: reduce ? "inset(0 0 0 0%)" : "inset(0 0 0 100%)", opacity: reduce ? 0 : 1, y: Y(10), duration: reduce ? .4 : .9 });
+      const t = TL();
+      if (reduce) t.from(h, { opacity: 0, duration: .4 }); else jump(h, t);
       const p = h.nextElementSibling;
-      if (p && p.classList.contains("sec-p")) t.from(p, { opacity: 0, y: Y(12), duration: .7 }, .15);
+      if (p && p.classList.contains("sec-p")) t.from(p, { opacity: 0, y: Y(12), duration: .7 }, reduce ? .15 : .45);
       replay(h, t, "top 90%", "bottom 8%");
     });
 
@@ -340,6 +347,7 @@
       .from(".author .rule", { scaleX: 0, duration: reduce ? .3 : 1.1 }, .3)
       .from(".author > span", { opacity: 0, y: Y(8), duration: .5 }, .8)
       .from(".author b .w", { opacity: 0, y: Y(18), filter: reduce ? "none" : "blur(8px)", duration: .8, stagger: .14 }, 1);
+    if (!reduce) jump($(".credit h2"), about, .15);
     replay(".credit", about, "top 85%", "bottom 15%");
 
     // ---------- الأرقام: تعدّ من الصفر كل مرة (والتكلفة تنزل من ٩٩٩ لين ٠) ----------
