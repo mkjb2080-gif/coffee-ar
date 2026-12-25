@@ -65,9 +65,7 @@
   const visible = (el, cb) => new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin:"80px" }).observe(el);
 
   // ---------- حبوب قهوة صغيرة تطفو في الأقسام البنية (على الأطراف، خفيفة) ----------
-  // كل وحدة فيها رسمتين (حبّة بن وحبّة هيل)، والنكهة تحدد أي وحدة تبان
-  const BEAN = '<svg viewBox="0 0 24 24"><g class="f-bean" transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.4" ry="9.4" fill="currentColor"/><path d="M14.6 4.6c-3.4 2.6-.9 5.6-2.6 7.6s-3 2.4-2.6 7.2" fill="none" stroke="#1B120D" stroke-width="1.5" stroke-linecap="round"/></g>'
-    + '<g class="f-hail" transform="rotate(28 12 12)"><path d="M12 1.8c1 1.6 5.4 5 5.4 10.4S14 21.4 12 21.4s-5.4-3.8-5.4-9.2S11 3.4 12 1.8z" fill="#B9BE6A"/><path d="M12 3.6v16.6M9.6 6.8c-1.6 3.8-1.4 8.4.6 12.4M14.4 6.8c1.6 3.8 1.4 8.4-.6 12.4" fill="none" stroke="#6F7A34" stroke-width="1" stroke-linecap="round"/></g></svg>';
+  const BEAN = '<svg viewBox="0 0 24 24"><g transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.4" ry="9.4" fill="currentColor"/><path d="M14.6 4.6c-3.4 2.6-.9 5.6-2.6 7.6s-3 2.4-2.6 7.2" fill="none" stroke="#1B120D" stroke-width="1.5" stroke-linecap="round"/></g></svg>';
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const beanSets = [];
   const sprinkle = (sec, n) => {
