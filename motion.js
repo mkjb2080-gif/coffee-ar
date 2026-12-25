@@ -365,8 +365,7 @@
           onLeaveBack: () => st.classList.remove("lit"), onEnter: () => st.classList.add("lit"), onEnterBack: () => st.classList.add("lit") });
         const card = st.lastElementChild, wide = innerWidth > 860, side = wide ? (i % 2 ? -1 : 1) : 0;
         replay(st, TL().from(st.querySelector(".pr-node"), { scale: reduce ? 1 : .4, opacity: 0, duration: .5, ease: "back.out(2)" })
-          .from(card, { opacity: 0, x: reduce ? 0 : side * 40, y: reduce || side ? 0 : 24, duration: .8 }, .1)
-          .add(reduce ? [] : ticker(st.querySelector(".pr-n")), .1), "top 85%", "bottom 15%");
+          .from(card, { opacity: 0, x: reduce ? 0 : side * 40, y: reduce || side ? 0 : 24, duration: .8 }, .1), "top 85%", "bottom 15%");
       });
     }
     replay(".code-box", TL().from(".code-box", { opacity: 0, y: Y(30), duration: .8 }));
