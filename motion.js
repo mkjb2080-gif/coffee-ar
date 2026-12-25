@@ -6,7 +6,6 @@
 
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const AR = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
-  const fmt = (n) => AR(Math.round(n).toLocaleString("en-US")).replace(/,/g, "٬");
   const EASE = "expo.out";
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -22,6 +21,40 @@
   $$(".author b").forEach((b) => { b.innerHTML = b.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" "); });
   // الأزرار: المحتوى يتحرك (المغناطيس)، والزر ثابت
   $$(".btn").forEach((b) => { const m = document.createElement("span"); m.className = "mag"; while (b.firstChild) m.appendChild(b.firstChild); b.appendChild(m); });
+
+  // ---------- عدّاد الأرقام: كل خانة شريط من ٠ لـ ٩ يلفّ لفّتين ويوقف على رقمه (منقول من Ticker في animata) ----------
+  // الرقم الأصلي يبقى مكانه شفاف: يحجز نفس المساحة ويقراه قارئ الشاشة، والبكرات فوقه للعين بس
+  const TURNS = 2, CELLS = (TURNS + 1) * 10 + 1;                     // خانة زيادة تحت الأخير عشان الارتداد البسيط ما يبين فراغ
+  const bezier = (x1, y1, x2, y2) => (x) => {                          // نفس منحنى الكود الأصلي: بداية سريعة وتباطؤ طويل
+    if (x <= 0 || x >= 1) return x <= 0 ? 0 : 1;
+    const at = (a, b, t) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 22; i++) { t = (lo + hi) / 2; if (at(x1, x2, t) < x) lo = t; else hi = t; }
+    return at(y1, y2, t);
+  };
+  const REEL_EASE = bezier(.12, .7, .2, 1.03);
+  const ticker = (el) => {
+    const text = el.textContent, value = text.match(/^[٠-٩٬]+/)[0], tl = gsap.timeline();
+    const tick = document.createElement("span"); tick.className = "tick"; tick.dataset.value = text;
+    tick.innerHTML = `<span class="tick-text">${text}</span><span class="tick-row" aria-hidden="true"><span class="reels">` + [...value].map((ch) => ch === "٬" ? `<span>${ch}</span>`
+      : `<span class="reel" data-d="${"٠١٢٣٤٥٦٧٨٩".indexOf(ch)}"><u>${ch}</u><span class="strip">${Array.from({ length: CELLS }, (_, i) => `<i>${AR(i % 10)}</i>`).join("")}</span></span>`).join("") + `</span><span>${text.slice(value.length)}</span></span>`;
+    el.replaceChildren(tick);
+    tick.querySelectorAll(".reel").forEach((reel, i) => {
+      const strip = reel.lastChild, size = reel.firstChild, o = { n: 0 }, end = TURNS * 10 + +reel.dataset.d, dur = 1.1 + i * .16;
+      let last = 0, lastT = 0, pad = 0;
+      const roll = (n) => { strip.style.transform = `translateY(${-n / CELLS * 100}%)`; };
+      roll(end);                                                         // وهو واقف يعرض الرقم الصحيح
+      tl.fromTo(o, { n: 0 }, { n: end, duration: dur, ease: REEL_EASE, onUpdate() {
+        const t = this.time(); if (t < lastT || !lastT) pad = Math.max(0, parseFloat(getComputedStyle(reel).fontSize) * .5 - size.offsetWidth) / 2;
+        const dt = Math.abs(t - lastT), v = dt ? Math.abs(o.n - last) * reel.offsetHeight / dt : 0; last = o.n; lastT = t;
+        const blur = t >= dur ? 0 : Math.min(v / 900, 2.5);             // السريع يتمغّش، ويصفى لما يهدأ
+        roll(o.n);
+        reel.style.paddingInline = pad * (1 - gsap.parseEase("sine.inOut")(gsap.utils.clamp(0, 1, (t / dur - .3) / .5))) + "px";   // الصفر والواحد أنحف: الخانة توسع وقت اللف وتضيق لما توقف
+        strip.style.filter = blur > .08 ? `blur(${blur.toFixed(2)}px)` : "";
+      } }, 0);
+    });
+    return tl;
+  };
 
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -332,7 +365,8 @@
           onLeaveBack: () => st.classList.remove("lit"), onEnter: () => st.classList.add("lit"), onEnterBack: () => st.classList.add("lit") });
         const card = st.lastElementChild, wide = innerWidth > 860, side = wide ? (i % 2 ? -1 : 1) : 0;
         replay(st, TL().from(st.querySelector(".pr-node"), { scale: reduce ? 1 : .4, opacity: 0, duration: .5, ease: "back.out(2)" })
-          .from(card, { opacity: 0, x: reduce ? 0 : side * 40, y: reduce || side ? 0 : 24, duration: .8 }, .1), "top 85%", "bottom 15%");
+          .from(card, { opacity: 0, x: reduce ? 0 : side * 40, y: reduce || side ? 0 : 24, duration: .8 }, .1)
+          .add(reduce ? [] : ticker(st.querySelector(".pr-n")), .1), "top 85%", "bottom 15%");
       });
     }
     replay(".code-box", TL().from(".code-box", { opacity: 0, y: Y(30), duration: .8 }));
@@ -342,15 +376,12 @@
       .from(".author b .w", { opacity: 0, y: Y(18), filter: reduce ? "none" : "blur(8px)", duration: .8, stagger: .14 }, 1);
     replay(".credit", about, "top 85%", "bottom 15%");
 
-    // ---------- الأرقام: تعدّ من الصفر كل مرة (والتكلفة تنزل من ٩٩٩ لين ٠) ----------
-    const count = TL();
-    $$(".nums b[data-to]").forEach((b) => {
-      const to = +b.dataset.to, from = +(b.dataset.from || 0), suf = b.dataset.suffix || "", o = { v: from };
-      b.textContent = fmt(from) + suf;
-      count.fromTo(o, { v: from }, { v: to, duration: reduce ? .6 : (from > to ? 2.2 : 1.8), ease: from > to ? "power3.inOut" : "power2.out",
-        onUpdate: () => { b.textContent = fmt(o.v) + suf; } }, 0);
-    });
-    replay(".nums", count, "top 92%", "bottom 8%");
+    // ---------- الأرقام: بكرات تلفّ مثل ماكينة الأرقام، وتوقف وحدة ورا الثانية ----------
+    if (!reduce) {
+      const count = TL();
+      $$(".nums b[data-to]").forEach((b) => count.add(ticker(b), 0));
+      replay(".nums", count, "top 92%", "bottom 8%");
+    }
 
     // ---------- بطاقات تميل مع الماوس ----------
     if (finePointer && !reduce) {
@@ -415,7 +446,7 @@
         addEventListener("touchend", () => DeviceOrientationEvent.requestPermission().catch(() => {}), { once: true });
     }
 
-    return () => { $$(".nums b[data-to]").forEach((b) => { b.textContent = fmt(+b.dataset.to) + (b.dataset.suffix || ""); }); };
+    return () => $$(".tick").forEach((t) => t.replaceWith(t.dataset.value));
   });
 
   // ---------- الأكواد: تبديل ناعم، والأسطر تنكتب سطر سطر ----------

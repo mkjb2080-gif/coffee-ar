@@ -361,6 +361,17 @@
 
   .btn .mag { display:inline-flex; align-items:center; gap:10px; pointer-events:none; }
   .nums b { font-variant-numeric:tabular-nums; }
+  /* عدّاد الأرقام: كل خانة نافذة صغيرة، والشريط يلفّ داخلها */
+  .tick { position:relative; display:inline-block; vertical-align:top; }
+  .tick-text { opacity:0; }
+  .tick-row { position:absolute; top:0; inset-inline-start:0; display:flex; white-space:pre; line-height:1.2; }
+  .pr-n .tick-row { top:-.1em; }
+  .reels { display:flex; direction:ltr; }
+  .reel { position:relative; height:1.2em; clip-path:inset(0 -.08em); }
+  .reel u { visibility:hidden; text-decoration:none; }
+  .strip { position:absolute; top:0; left:50%; width:1em; margin-left:-.5em; }
+  .strip i { display:block; height:1.2em; font-style:normal; text-align:center; }
+  .strip i { display:block; height:1.2em; font-style:normal; text-align:center; }
   pre .ln { display:block; min-height:1.75em; }
 
   /* مؤشر الماوس: حبّة قهوة وحلقة برتقالية */
@@ -827,6 +838,6 @@ show(0);
 <script src="lib/gsap/ScrollTrigger.min.js"></script>
 <script src="identity.js?v=202612232255"></script>
 <script type="module" src="hero3d.js?v=202612232255"></script>
-<script src="motion.js?v=202612232310"></script>
+<script src="motion.js?v=202612251510"></script>
 </body>
 </html>
