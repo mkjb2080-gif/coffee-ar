@@ -65,7 +65,10 @@
   const visible = (el, cb) => new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin:"80px" }).observe(el);
 
   // ---------- حبوب قهوة صغيرة تطفو في الأقسام البنية (على الأطراف، خفيفة) ----------
-  const BEAN = '<svg viewBox="0 0 24 24"><g transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.4" ry="9.4" fill="currentColor"/><path d="M14.6 4.6c-3.4 2.6-.9 5.6-2.6 7.6s-3 2.4-2.6 7.2" fill="none" stroke="#1B120D" stroke-width="1.5" stroke-linecap="round"/></g></svg>';
+  // كل وحدة فيها ثلاث رسمات، والنكهة تحدد أي وحدة تبان
+  const BEAN = '<svg viewBox="0 0 24 24"><g class="f-bean" transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.4" ry="9.4" fill="currentColor"/><path d="M14.6 4.6c-3.4 2.6-.9 5.6-2.6 7.6s-3 2.4-2.6 7.2" fill="none" stroke="#1B120D" stroke-width="1.5" stroke-linecap="round"/></g>'
+    + '<g class="f-pistachio" transform="rotate(28 12 12)"><path d="M12 2.4c5 3 7 8 6 12.6-.8 3.8-3.2 6.4-6 6.4s-5.2-2.6-6-6.4C5 10.4 7 5.4 12 2.4z" fill="#E8CFA0"/><path d="M12 3.6c2.4 3.4 3.3 7.4 2.7 11-.4 2.6-1.4 4.6-2.7 4.6s-2.3-2-2.7-4.6c-.6-3.6.3-7.6 2.7-11z" fill="#5E9B3C"/></g>'
+    + '<g class="f-berry"><g fill="#FF8FB0"><circle cx="8.6" cy="10" r="3"/><circle cx="15.4" cy="10" r="3"/><circle cx="12" cy="9" r="3"/><circle cx="7.9" cy="14" r="3"/><circle cx="16.1" cy="14" r="3"/><circle cx="12" cy="13.4" r="3.2"/><circle cx="10" cy="18" r="2.8"/><circle cx="14" cy="18" r="2.8"/></g><path d="M12 7c-2.4 0-4-1.2-4.6-3 1.8-.4 3.4 0 4.6 1.4C13.2 4 14.8 3.6 16.6 4c-.6 1.8-2.2 3-4.6 3z" fill="#FFD447"/></g></svg>';
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const beanSets = [];
   const sprinkle = (sec, n) => {

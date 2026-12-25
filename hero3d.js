@@ -4,7 +4,7 @@
 // عشان ما يثقّل: يرسم بس وهو ظاهر في الشاشة، وبدقة أقل في الجوال
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { makeV60 } from "./models.js";
+import { makeV60, MAT } from "./models.js";
 import { makePedestal } from "./effects.js";
 
 const box = document.querySelector(".hero-3d");
@@ -32,6 +32,17 @@ if (box) {
   const spin = new THREE.Group(); stage.add(spin);
   const v60 = makeV60(); spin.add(v60);
   const glow = makePedestal(); glow.scale.setScalar(.9); glow.position.y = -.01; stage.add(glow);
+
+  // النكهة تلوّن القطع: القمع، والإبريق، والقهوة، والحلقة اللي تحتها
+  const BASE = Object.fromEntries(Object.entries(MAT).map(([k, m]) => [k, m.color.getHex()]));
+  const paint = (theme) => {
+    const c = theme?.model || {};
+    for (const k in BASE) MAT[k].color.setHex(c[k] ?? BASE[k]);
+    const ring = c.ring ?? 0xf0a53c; rim.color.setHex(ring);
+    glow.traverse((o) => { if (o.material && o.material.color.getHex() !== 0) o.material.color.setHex(ring); });
+  };
+  paint(window.siteFlavor);
+  addEventListener("flavor-change", (e) => { paint(e.detail); renderer.render(scene, camera); });
 
   const resize = () => { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(box); resize();
